@@ -1,0 +1,53 @@
+﻿@model EmlakPortali.Models.Category
+
+@{
+    ViewData["Title"] = "Kategori Sil";
+}
+
+<h1>Kategori Sil</h1>
+
+<div class="card">
+    <div class="card-body">
+
+        <h4>@Model.Name</h4>
+
+        @if (ViewBag.HasProperties == true)
+        {
+            <div class="alert alert-warning">
+                Bu kategoriye bağlı ilanlar bulunduğu
+                için kategori silinemez.
+            </div>
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Geri Dön
+            </a>
+        }
+        else
+        {
+            <p>
+                Bu kategoriyi silmek istediğinizden
+                emin misiniz?
+            </p>
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <input type="hidden" asp-for="Id" />
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Evet, Kategoriyi Sil
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    İptal
+                </a>
+
+            </form>
+        }
+
+    </div>
+</div>

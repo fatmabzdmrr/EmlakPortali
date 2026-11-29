@@ -1,0 +1,89 @@
+﻿@model EmlakPortali.Models.Property
+
+@{
+    ViewData["Title"] = "Yeni İlan Ekle";
+}
+
+<h1>Yeni İlan Ekle</h1>
+
+<form asp-action="Create" method="post">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title">İlan Başlığı</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CategoryId">Kategori</label>
+        <select asp-for="CategoryId"
+                asp-items="ViewBag.Categories"
+                class="form-select">
+            <option value="">Kategori Seçiniz</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="City">Şehir</label>
+        <input asp-for="City" class="form-control" />
+        <span asp-validation-for="City" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="District">İlçe</label>
+        <input asp-for="District" class="form-control" />
+        <span asp-validation-for="District" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="RoomCount">Oda Sayısı</label>
+        <input asp-for="RoomCount" class="form-control" />
+        <span asp-validation-for="RoomCount" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SquareMeters">Metrekare</label>
+        <input asp-for="SquareMeters" class="form-control" />
+        <span asp-validation-for="SquareMeters" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ListingType">İlan Türü</label>
+        <select asp-for="ListingType" class="form-select">
+            <option value="">İlan Türü Seçiniz</option>
+            <option value="Satılık">Satılık</option>
+            <option value="Kiralık">Kiralık</option>
+        </select>
+        <span asp-validation-for="ListingType" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Price">Fiyat</label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description">Açıklama</label>
+        <textarea asp-for="Description"
+                  class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        İlanı Kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        İptal
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

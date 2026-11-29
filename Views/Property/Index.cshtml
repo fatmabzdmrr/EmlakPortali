@@ -1,0 +1,147 @@
+﻿@model EmlakPortali.ViewModels.PropertySearchViewModel
+
+@{
+    ViewData["Title"] = "Emlak İlanları";
+}
+
+<h1>Emlak İlanları</h1>
+
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">
+        + Yeni İlan Ekle
+    </a>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h4>İlan Ara ve Filtrele</h4>
+
+        <form asp-action="Index" method="get" id="filterForm">
+
+            <div class="row g-3">
+
+                <div class="col-md-12">
+                    <label>İlan Başlığı</label>
+                    <input asp-for="Keyword"
+                           class="form-control"
+                           placeholder="İlan ara..." />
+                </div>
+
+                <div class="col-md-6">
+                    <label>Kategori</label>
+                    <select asp-for="CategoryId"
+                            class="form-select">
+
+                        <option value="">Tümü</option>
+
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id">
+                                @category.Name
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>İlan Türü</label>
+                    <select asp-for="ListingType"
+                            class="form-select">
+                        <option value="">Tümü</option>
+                        <option value="Satılık">Satılık</option>
+                        <option value="Kiralık">Kiralık</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Şehir</label>
+                    <input asp-for="City"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6">
+                    <label>İlçe</label>
+                    <input asp-for="District"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6">
+                    <label>Minimum Fiyat</label>
+                    <input asp-for="MinPrice"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-6">
+                    <label>Maksimum Fiyat</label>
+                    <input asp-for="MaxPrice"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                </div>
+
+            </div>
+
+            <div class="mt-3">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    İlanları Filtrele
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Temizle
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<div id="propertyList">
+    <partial name="_PropertyList" model="Model" />
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("filterForm")
+            .addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                const formData = new FormData(this);
+                const params = new URLSearchParams(formData);
+
+                try {
+                    const response = await fetch(
+                        this.action + "?" + params.toString(),
+                        {
+                            method: "GET",
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest"
+                            }
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("İstek başarısız.");
+                    }
+
+                    const html = await response.text();
+
+                    document.getElementById("propertyList")
+                        .innerHTML = html;
+
+                } catch (error) {
+                    alert("İlanlar filtrelenirken bir hata oluştu.");
+                }
+            });
+    </script>
+}
