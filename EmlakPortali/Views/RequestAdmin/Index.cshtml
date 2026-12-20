@@ -1,0 +1,41 @@
+@model List<RequestModel>
+@{
+    ViewData["Title"] = "Talepler";
+    RequestStatus? current = ViewBag.Status;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Satın Alma ve Kiralama Talepleri</h1>
+</div>
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(current == null ? "active bg-primary" : "")" asp-action="Index">Tümü</a></li>
+    @foreach (RequestStatus s in Enum.GetValues(typeof(RequestStatus)))
+    {
+        <li class="nav-item"><a class="nav-link @(current == s ? "active bg-primary" : "")" asp-action="Index" asp-route-status="@s">@s.GetDisplayName()</a></li>
+    }
+</ul>
+<div class="card shadow mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>#</th><th>Üye</th><th>İlan</th><th>Tür</th><th>Telefon</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>@r.UserFullName<div class="small text-muted">@r.UserEmail</div></td>
+                            <td>@r.ListingNo<div class="small text-muted text-truncate" style="max-width:260px">@r.ListingTitle</div></td>
+                            <td>@r.RequestType.GetDisplayName()</td>
+                            <td class="small">@(string.IsNullOrEmpty(r.Phone) ? "-" : r.Phone)</td>
+                            <td class="small">@r.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td><span class="status-pill status-@((int)r.Status)">@r.Status.GetDisplayName()</span></td>
+                            <td><a asp-action="Detail" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">İncele</a></td>
+                        </tr>
+                    }
+                    @if (!Model.Any()) { <tr><td colspan="8" class="text-center text-muted py-4">Talep bulunmuyor.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

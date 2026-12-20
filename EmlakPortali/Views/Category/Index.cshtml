@@ -1,0 +1,38 @@
+@model List<CategoryModel>
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Kategoriler</h1>
+    <a asp-action="Add" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-plus fa-sm mr-1"></i>Kategori Ekle</a>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>Sıra</th><th>İkon</th><th>Adı</th><th>URL adı</th><th>Mülk türü</th><th>İlan sayısı</th><th>Durum</th><th class="text-right">İşlemler</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td>@c.DisplayOrder</td>
+                            <td><i class="fas @c.Icon fa-lg text-primary"></i></td>
+                            <td class="font-weight-bold">@c.Name</td>
+                            <td><code>/kategori/@c.Slug</code></td>
+                            <td>@c.Kind.GetDisplayName()</td>
+                            <td>@c.ListingCount</td>
+                            <td>@if (c.IsActive) { <span class="badge badge-success">Aktif</span> } else { <span class="badge badge-secondary">Pasif</span> }</td>
+                            <td class="text-right text-nowrap">
+                                <a asp-action="Update" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i> Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i> Sil</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer small text-muted">Toplam kategori: @Model.Count · İlanı bulunan kategoriler silinemez (veri bütünlüğü).</div>
+</div>

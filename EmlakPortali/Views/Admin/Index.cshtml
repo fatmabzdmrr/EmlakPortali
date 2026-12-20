@@ -1,0 +1,144 @@
+@model DashboardModel
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    // Editörün erişemediği sayfalara giden kartlar editöre gösterilmez.
+    var editorCards = new[] { "totalListings", "activeListings", "passiveListings", "saleListings", "rentListings", "soldListings", "rentedListings", "pendingComments" };
+    var cards = new (string Key, string Label, int Val, string Icon, string Border, string Link)[]
+    {
+        ("totalListings", "Toplam ilan", Model.TotalListings, "fa-building", "primary", "/Property/Index"),
+        ("activeListings", "Aktif ilan", Model.ActiveListings, "fa-check-circle", "success", "/Property/Index?Status=Aktif"),
+        ("passiveListings", "Pasif ilan", Model.PassiveListings, "fa-pause-circle", "secondary", "/Property/Index?Status=Pasif"),
+        ("saleListings", "Satılık ilan", Model.SaleListings, "fa-tag", "primary", "/Property/Index?Type=Satilik"),
+        ("rentListings", "Kiralık ilan", Model.RentListings, "fa-key", "gold", "/Property/Index?Type=Kiralik"),
+        ("soldListings", "Satılan ilan", Model.SoldListings, "fa-handshake", "anthracite", "/Property/Index?Status=Satildi"),
+        ("rentedListings", "Kiralanan ilan", Model.RentedListings, "fa-file-contract", "anthracite", "/Property/Index?Status=Kiralandi"),
+        ("categoryCount", "Kategori", Model.CategoryCount, "fa-list", "info", "/Category/Index"),
+        ("userCount", "Kullanıcı", Model.UserCount, "fa-users", "info", "/User/Index"),
+        ("pendingRequests", "Bekleyen talep", Model.PendingRequests, "fa-hourglass-half", "warning", "/RequestAdmin/Index?status=Beklemede"),
+        ("totalRequests", "Toplam talep", Model.TotalRequests, "fa-file-signature", "warning", "/RequestAdmin/Index"),
+        ("pendingComments", "Onay bekleyen yorum", Model.PendingComments, "fa-comments", "danger", "/CommentAdmin/Index?status=Beklemede"),
+        ("unreadMessages", "Okunmamış mesaj", Model.UnreadMessages, "fa-envelope", "info", "/MessageAdmin/Index?filter=okunmamis"),
+        ("totalMessages", "Toplam mesaj", Model.TotalMessages, "fa-envelope-open-text", "info", "/MessageAdmin/Index")
+    };
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Genel Bakış</h1>
+    <a asp-controller="Property" asp-action="Add" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50 mr-1"></i>Yeni İlan Ekle</a>
+</div>
+<p class="small text-muted mb-4">Tüm sayılar veri tabanındaki gerçek kayıtlardan hesaplanır ve SignalR ile sayfa yenilenmeden güncellenir.</p>
+
+<div class="row">
+    @foreach (var c in cards.Where(c => isAdmin || editorCards.Contains(c.Key)))
+    {
+        <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+            <a href="@c.Link" class="text-decoration-none">
+                <div class="card border-left-@c.Border shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-uppercase mb-1 text-gray-600">@c.Label</div>
+                                <div class="h4 mb-0 font-weight-bold text-gray-800 js-stat-@c.Key">@c.Val</div>
+                            </div>
+                            <div class="col-auto"><i class="fas @c.Icon fa-2x text-gray-300"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row">
+    @if (isAdmin)
+    {
+    <div class="col-xl-7 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold">Son talepler</h6>
+                <a asp-controller="RequestAdmin" asp-action="Index" class="small">Tümü</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 small" id="latestRequests">
+                        <thead><tr><th>Üye</th><th>İlan</th><th>Tür</th><th>Durum</th><th>Tarih</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.LatestRequests)
+                            {
+                                <tr>
+                                    <td>@r.UserFullName</td>
+                                    <td><a asp-controller="RequestAdmin" asp-action="Detail" asp-route-id="@r.Id">@r.ListingNo</a></td>
+                                    <td>@r.RequestType.GetDisplayName()</td>
+                                    <td><span class="status-pill status-@((int)r.Status)">@r.Status.GetDisplayName()</span></td>
+                                    <td>@r.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                                </tr>
+                            }
+                            @if (!Model.LatestRequests.Any())
+                            {
+                                <tr class="js-empty"><td colspan="5" class="text-center text-muted py-4">Henüz talep yok.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+    <div class="@(isAdmin ? "col-xl-5" : "col-12") mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold">Kategorilere göre ilan dağılımı</h6></div>
+            <div class="card-body"><div style="position:relative;height:260px"><canvas id="categoryChart" aria-label="Kategorilere göre ilan sayısı grafiği" role="img"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold">Canlı bildirim akışı</h6>
+                <a asp-action="Notifications" class="small">Tüm bildirimler</a>
+            </div>
+            <ul class="list-group list-group-flush small" id="liveFeed">
+                @foreach (var n in Model.LatestNotifications)
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span><i class="fas @n.Icon text-@n.Color mr-2"></i><strong>@n.Title</strong> — @n.Message</span><span class="text-muted text-nowrap ml-2">@n.CreatedText</span></li>
+                }
+                @if (!Model.LatestNotifications.Any())
+                {
+                    <li class="list-group-item text-muted js-empty">Henüz bildirim yok. Bir üye talep veya yorum gönderdiğinde burada anlık olarak görünür.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/sbadmin/vendor/chart.js/Chart.min.js"></script>
+    <script>
+        // Kategori dağılımı grafiği (Chart.js – SB Admin 2 ile gelen kütüphane)
+        var catData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryStats.Select(c => new { name = c.Name, count = c.Count })));
+        var chart = new Chart(document.getElementById("categoryChart"), {
+            type: "horizontalBar",
+            data: {
+                labels: catData.map(function (c) { return c.name; }),
+                datasets: [{ label: "İlan sayısı", data: catData.map(function (c) { return c.count; }), backgroundColor: "#1f4d3a", hoverBackgroundColor: "#c9b28a" }]
+            },
+            options: { maintainAspectRatio: false, legend: { display: false }, scales: { xAxes: [{ ticks: { beginAtZero: true, precision: 0 } }] } }
+        });
+
+        // SignalR ile gelen istatistiklerle grafik de güncellenir
+        $(document).on("ep:stats", function (e, stats) {
+            if (!stats.categoryStats) return;
+            chart.data.labels = stats.categoryStats.map(function (c) { return c.name; });
+            chart.data.datasets[0].data = stats.categoryStats.map(function (c) { return c.count; });
+            chart.update();
+        });
+
+        // Yeni bildirim canlı akışa eklenir
+        $(document).on("ep:notification", function (e, n) {
+            $("#liveFeed .js-empty").remove();
+            $("#liveFeed").prepend('<li class="list-group-item d-flex justify-content-between ep-highlight"><span><i class="fas ' + epEscape(n.icon) + ' text-' + epEscape(n.color) + ' mr-2"></i><strong>' + epEscape(n.title) + '</strong> — ' + epEscape(n.message) + '</span><span class="text-muted text-nowrap ml-2">' + epEscape(n.createdText) + '</span></li>');
+        });
+    </script>
+}

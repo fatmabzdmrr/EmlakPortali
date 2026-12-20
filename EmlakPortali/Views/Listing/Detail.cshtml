@@ -1,0 +1,339 @@
+@model ListingDetailModel
+@{
+    var l = Model.Listing;
+    ViewData["Title"] = l.Title;
+    ViewData["FavoriteIds"] = Model.FavoriteIds;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+    var isLand = l.CategoryKind == PropertyKind.Arsa;
+    var isHome = l.CategoryKind == PropertyKind.Konut;
+    // Yapay zekâ ile üretilmiş görseller "Credit" alanında belirtilir; hepsi öyleyse sayfada kısa not gösterilir.
+    var allAi = l.Photos.Any() && l.Photos.All(p => p.Credit != null && p.Credit.StartsWith("Yapay zekâ"));
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var photos = l.Photos;
+    var requestLabel = l.ListingType == ListingType.Kiralik ? "Kiralama Talebi Oluştur" : "Satın Alma Talebi Oluştur";
+    var site = Config.GetSection("SiteInfo");
+    string Money(decimal? v) => v.HasValue ? v.Value.ToString("N0", tr) + " TL" : "-";
+}
+
+<div class="ep-page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb ep-breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
+                <li class="breadcrumb-item"><a href="/@(l.ListingType == ListingType.Kiralik ? "kiralik" : "satilik")">@l.ListingType?.GetDisplayName()</a></li>
+                <li class="breadcrumb-item"><a href="/kategori/@l.CategorySlug">@l.CategoryName</a></li>
+                <li class="breadcrumb-item active">@l.ListingNo</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+            <div>
+                <h1 class="mb-1">@l.Title</h1>
+                <div class="text-muted"><i class="fas fa-map-marker-alt me-1 text-gold"></i>@l.Neighborhood, @l.District / @l.City</div>
+            </div>
+            <div class="text-md-end">
+                <div class="ep-detail-price">@Money(l.Price)@if (l.ListingType == ListingType.Kiralik) { <small class="fs-6 text-muted"> / ay</small> }</div>
+                <div class="mt-1">
+                    <span class="ep-status @(l.ListingType == ListingType.Kiralik ? "bg-gold-soft text-gold" : "ep-status-2")">@l.ListingType?.GetDisplayName()</span>
+                    @if (l.Status != ListingStatus.Aktif)
+                    {
+                        <span class="ep-status ep-status-4">@l.Status.GetDisplayName()</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Çoklu fotoğraf galerisi -->
+            @if (photos.Any())
+            {
+                <div class="ep-gallery" id="gallery">
+                    <div class="ep-gallery-main">
+                        <img id="galleryMain" src="/@photos[0].FilePath" alt="@(photos[0].Caption ?? l.Title)" data-bs-toggle="modal" data-bs-target="#lightbox" />
+                        @if (photos.Count > 1)
+                        {
+                            <button class="ep-gallery-nav prev js-gal-prev" type="button" aria-label="Önceki fotoğraf"><i class="fas fa-chevron-left"></i></button>
+                            <button class="ep-gallery-nav next js-gal-next" type="button" aria-label="Sonraki fotoğraf"><i class="fas fa-chevron-right"></i></button>
+                        }
+                        <div class="ep-gallery-caption"><span id="galleryCaption">@photos[0].Caption</span><span><span id="galleryIndex">1</span> / @photos.Count</span></div>
+                    </div>
+                    <div class="ep-thumbs" role="list">
+                        @for (var i = 0; i < photos.Count; i++)
+                        {
+                            <button type="button" class="js-thumb @(i == 0 ? "active" : "")" data-index="@i" data-src="/@photos[i].FilePath" data-caption="@photos[i].Caption" data-credit="@photos[i].Credit" aria-label="Fotoğraf @(i + 1)">
+                                <img src="/@photos[i].FilePath" alt="" loading="lazy" />
+                            </button>
+                        }
+                    </div>
+                    @if (allAi)
+                    {
+                        <div class="small text-muted mt-1"><i class="fas fa-magic me-1"></i>Bu ilandaki görsellerin tamamı yapay zekâ ile oluşturulmuştur; gerçek bir mülkü göstermez.</div>
+                    }
+                    else
+                    {
+                        <div class="small text-muted mt-1"><i class="fas fa-camera me-1"></i>Fotoğraflar temsilîdir; kaynak bilgisi aşağıda belirtilmiştir.</div>
+                        <div class="small text-muted" id="galleryCredit">@if (!string.IsNullOrEmpty(photos[0].Credit)) { <text>@photos[0].Credit</text> }</div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="ep-gallery-main"><img src="/img/no-photo.svg" alt="Fotoğraf yok" style="cursor:default" /></div>
+            }
+
+            <!-- Temel bilgiler -->
+            <div class="ep-box mt-4">
+                <h5>İlan bilgileri</h5>
+                <div class="ep-facts">
+                    <div class="ep-fact"><div class="k">İlan No</div><div class="v">@l.ListingNo</div></div>
+                    <div class="ep-fact"><div class="k">İlan Tarihi</div><div class="v">@l.Created.ToString("dd.MM.yyyy")</div></div>
+                    <div class="ep-fact"><div class="k">Kategori</div><div class="v">@l.CategoryName</div></div>
+                    <div class="ep-fact"><div class="k">İlan Türü</div><div class="v">@l.ListingType?.GetDisplayName()</div></div>
+                    <div class="ep-fact"><div class="k">İlan Durumu</div><div class="v">@l.Status.GetDisplayName()</div></div>
+                    <div class="ep-fact"><div class="k">@(isLand ? "Arsa Alanı" : "Brüt m²")</div><div class="v">@l.GrossArea?.ToString("N0", tr) m²</div></div>
+                    @if (!isLand)
+                    {
+                        <div class="ep-fact"><div class="k">Net m²</div><div class="v">@(l.NetArea.HasValue ? l.NetArea.Value.ToString("N0", tr) + " m²" : "-")</div></div>
+                        @if (l.CategoryKind == PropertyKind.Konut)
+                        {
+                            <div class="ep-fact"><div class="k">Oda Sayısı</div><div class="v">@(l.RoomCount ?? "-")</div></div>
+                        }
+                        else if (!string.IsNullOrEmpty(l.RoomCount))
+                        {
+                            <div class="ep-fact"><div class="k">Bölüm / Oda</div><div class="v">@l.RoomCount</div></div>
+                        }
+                        @if (isHome || l.BathroomCount.HasValue)
+                        {
+                            <div class="ep-fact"><div class="k">Banyo / WC</div><div class="v">@(l.BathroomCount?.ToString() ?? "-")</div></div>
+                        }
+                        <div class="ep-fact"><div class="k">Bina Yaşı</div><div class="v">@(l.BuildingAge.HasValue ? (l.BuildingAge == 0 ? "Sıfır bina" : l.BuildingAge + " yıl") : "-")</div></div>
+                        <div class="ep-fact"><div class="k">Bulunduğu Kat</div><div class="v">@(l.FloorInfo ?? "-")</div></div>
+                        @if (isHome || l.TotalFloors.HasValue)
+                        {
+                            <div class="ep-fact"><div class="k">@(isHome && l.FloorInfo == "Dubleks" ? "Kat Sayısı" : "Binadaki Kat Sayısı")</div><div class="v">@(l.TotalFloors?.ToString() ?? "-")</div></div>
+                        }
+                        <div class="ep-fact"><div class="k">Isıtma</div><div class="v">@(l.HeatingType ?? "-")</div></div>
+                    }
+                    else
+                    {
+                        <div class="ep-fact"><div class="k">İmar Durumu</div><div class="v">@(l.ZoningStatus ?? "-")</div></div>
+                        <div class="ep-fact"><div class="k">m² Birim Fiyatı</div><div class="v">@(l.GrossArea > 0 ? Money(Math.Round((l.Price ?? 0) / l.GrossArea.Value)) : "-")</div></div>
+                    }
+                    @if (!string.IsNullOrEmpty(l.DeedStatus))
+                    {
+                        <div class="ep-fact"><div class="k">Tapu Durumu</div><div class="v">@l.DeedStatus</div></div>
+                    }
+                    @if (l.Dues.HasValue) { <div class="ep-fact"><div class="k">Aidat</div><div class="v">@Money(l.Dues)</div></div> }
+                    @if (l.Deposit.HasValue) { <div class="ep-fact"><div class="k">Depozito</div><div class="v">@Money(l.Deposit)</div></div> }
+                </div>
+            </div>
+
+            @if (!isLand)
+            {
+                // İş yerlerinde (ofis, mağaza) balkon, bahçe, havuz gibi konuta özgü özellikler listelenmez.
+                var features = isHome
+                    ? new List<(string Label, string Icon, bool Has)>
+                    {
+                        ("Balkon", "fa-door-open", l.HasBalcony), ("Bahçe", "fa-seedling", l.HasGarden), ("Otopark", "fa-parking", l.HasParking),
+                        ("Asansör", "fa-arrows-alt-v", l.HasElevator), ("Eşyalı", "fa-couch", l.IsFurnished), ("Site içerisinde", "fa-city", l.InComplex),
+                        ("Havuz", "fa-swimming-pool", l.HasPool), ("Güvenlik", "fa-shield-alt", l.HasSecurity)
+                    }
+                    : new List<(string Label, string Icon, bool Has)>
+                    {
+                        ("Otopark", "fa-parking", l.HasParking), ("Asansör", "fa-arrows-alt-v", l.HasElevator),
+                        ("Eşyalı", "fa-couch", l.IsFurnished), ("Güvenlik", "fa-shield-alt", l.HasSecurity)
+                    };
+                <div class="ep-box">
+                    <h5>Özellikler</h5>
+                    <ul class="ep-feature-list">
+                        @foreach (var f in features)
+                        {
+                            <li class="@(f.Has ? "yes" : "no")"><i class="fas @(f.Has ? "fa-check-circle" : "fa-times-circle")"></i>@f.Label</li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div class="ep-box">
+                    <h5>Arsa özellikleri</h5>
+                    <ul class="ep-feature-list">
+                        <li class="@(l.HasParking ? "yes" : "no")"><i class="fas @(l.HasParking ? "fa-check-circle" : "fa-times-circle")"></i>Yola cephe / araç erişimi</li>
+                        <li class="yes"><i class="fas fa-check-circle"></i>@(l.ZoningStatus ?? "İmar bilgisi yok")</li>
+                        <li class="yes"><i class="fas fa-check-circle"></i>@(l.DeedStatus ?? "Tapu bilgisi yok")</li>
+                    </ul>
+                </div>
+            }
+
+            <div class="ep-box">
+                <h5>Açıklama</h5>
+                <div class="ep-desc">@l.Description</div>
+            </div>
+
+            <!-- Konum bilgileri (metin olarak; harita servisi kullanılmamıştır) -->
+            <div class="ep-box">
+                <h5>Konum bilgileri</h5>
+                <div class="ep-facts mb-3">
+                    <div class="ep-fact"><div class="k">Şehir</div><div class="v">@l.City</div></div>
+                    <div class="ep-fact"><div class="k">İlçe</div><div class="v">@l.District</div></div>
+                    <div class="ep-fact"><div class="k">Mahalle</div><div class="v">@l.Neighborhood</div></div>
+                </div>
+                @if (!string.IsNullOrEmpty(l.Address))
+                {
+                    <p class="mb-2"><i class="fas fa-map-pin me-2 text-gold"></i><strong>Konum tarifi:</strong> @l.Address</p>
+                }
+                @if (!string.IsNullOrEmpty(l.NearbyPlaces))
+                {
+                    <p class="mb-2"><i class="fas fa-route me-2 text-gold"></i><strong>Yakın çevre:</strong> @l.NearbyPlaces</p>
+                }
+                <p class="small text-muted mb-0"><i class="fas fa-info-circle me-1"></i>Konum bilgisi temsilîdir; gerçek adres, parsel numarası veya mülk sahibi bilgisi içermez. Harita servisi kullanılmamıştır.</p>
+            </div>
+
+            <!-- Yorumlar -->
+            <div class="ep-box" id="comments">
+                <h5>Yorumlar <span class="text-muted fs-6">(@Model.Comments.Count)</span></h5>
+                <div id="commentList">
+                    @foreach (var c in Model.MyPendingComments)
+                    {
+                        <div class="ep-comment d-flex gap-3">
+                            <span class="ep-avatar">@(c.UserFullName?.Substring(0, 1))</span>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between flex-wrap gap-2"><strong>@c.UserFullName</strong><span class="ep-status ep-status-@((int)c.Status == 3 ? 3 : 1)">@c.Status.GetDisplayName()</span></div>
+                                <div class="small text-muted mb-1">@c.Created.ToString("dd.MM.yyyy HH:mm") · yalnızca siz görüyorsunuz</div>
+                                <div>@c.Content</div>
+                            </div>
+                        </div>
+                    }
+                    @foreach (var c in Model.Comments)
+                    {
+                        <div class="ep-comment d-flex gap-3">
+                            <span class="ep-avatar">@(c.UserFullName?.Substring(0, 1))</span>
+                            <div>
+                                <strong>@c.UserFullName</strong>
+                                <div class="small text-muted mb-1">@c.Created.ToString("dd.MM.yyyy HH:mm")</div>
+                                <div>@c.Content</div>
+                            </div>
+                        </div>
+                    }
+                    @if (!Model.Comments.Any() && !Model.MyPendingComments.Any())
+                    {
+                        <p class="text-muted mb-0" id="noComment">Bu ilana henüz yorum yapılmamış.</p>
+                    }
+                </div>
+                <hr />
+                @if (isAuth)
+                {
+                    <form id="commentForm" asp-controller="Comment" asp-action="Create" method="post" novalidate>
+                        <input type="hidden" name="ListingId" value="@l.Id" />
+                        <label for="commentContent" class="form-label">Yorumunuz</label>
+                        <textarea class="form-control mb-2" id="commentContent" name="Content" rows="3" maxlength="1000" placeholder="İlan hakkındaki düşüncelerinizi yazınız (en az 5 karakter)"></textarea>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="small text-muted">Yorumlar yönetici onayından sonra yayınlanır.</span>
+                            <button type="submit" class="btn btn-ep"><i class="fas fa-paper-plane me-1"></i>Yorum Gönder</button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <p class="mb-0">Yorum yapmak için <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path)">oturum açın</a> veya <a asp-controller="Account" asp-action="Register">üye olun</a>.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Sağ sütun: favori, talep formu, iletişim -->
+        <div class="col-lg-4">
+            <div class="ep-side-sticky">
+                <div class="ep-box">
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn @(Model.IsFavorite ? "btn-gold" : "btn-outline-ep") js-fav-detail" data-id="@l.Id">
+                            <i class="@(Model.IsFavorite ? "fas" : "far") fa-heart me-1"></i><span>@(Model.IsFavorite ? "Favorilerimde" : "Favorilere Ekle")</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ep-box" id="requestBox">
+                    <h5>@requestLabel</h5>
+                    @if (l.Status != ListingStatus.Aktif)
+                    {
+                        <p class="ep-note mb-0">Bu ilan <strong>@l.Status.GetDisplayName()</strong> durumundadır ve yeni talep kabul etmemektedir.</p>
+                    }
+                    else if (!isAuth)
+                    {
+                        <p class="text-muted">Talep oluşturmak için üye girişi gereklidir.</p>
+                        <a class="btn btn-ep w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path)">Oturum Aç</a>
+                    }
+                    else if (Model.HasPendingRequest)
+                    {
+                        <p class="ep-note mb-2">Bu ilan için beklemede olan bir talebiniz var.</p>
+                        <a class="btn btn-outline-ep w-100" asp-controller="Request" asp-action="Index">Taleplerimi Görüntüle</a>
+                    }
+                    else
+                    {
+                        <form id="requestForm" asp-controller="Request" asp-action="Create" method="post" novalidate>
+                            <input type="hidden" name="ListingId" value="@l.Id" />
+                            <div class="mb-2">
+                                <label class="form-label" for="reqPhone">Telefon <span class="text-muted">(isteğe bağlı — demo sitede gerçek numara yazmayınız)</span></label>
+                                <input class="form-control" id="reqPhone" name="Phone" value="@Model.NewRequest.Phone" placeholder="Boş bırakabilirsiniz" />
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label" for="reqDate">Tercih edilen görüşme tarihi <span class="text-muted">(isteğe bağlı)</span></label>
+                                <input class="form-control" type="date" id="reqDate" name="PreferredDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="reqMessage">Mesajınız</label>
+                                <textarea class="form-control" id="reqMessage" name="Message" rows="3" maxlength="1000" placeholder="Örn. İlanı yerinde görmek istiyorum."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-ep w-100"><i class="fas fa-file-signature me-1"></i>Talebi Gönder</button>
+                            <p class="small text-muted mt-2 mb-0">Talep, satış veya kiralamanın tamamlandığı anlamına gelmez; yönetici inceledikten sonra size dönüş yapılır.</p>
+                        </form>
+                    }
+                </div>
+
+                <div class="ep-box">
+                    <h5>İletişim</h5>
+                    <p class="mb-2"><i class="fas fa-building me-2 text-gold"></i>@site["Name"] (demo)</p>
+                    <p class="mb-0 small text-muted">İlanla ilgili talebinizi yukarıdaki form ile, diğer sorularınızı <a asp-controller="Home" asp-action="Contact">iletişim formu</a> ile iletebilirsiniz. Mesajlar yalnızca site içinde saklanır; e-posta, SMS veya WhatsApp gönderilmez.</p>
+                </div>
+                <p class="ep-note small mt-3 mb-0"><i class="fas fa-graduation-cap me-1"></i>Eğitim amaçlı demo: Bu ilan ders projesi için hazırlanmış kurgusal bir örnektir; gerçek satış veya kiralama yapılmaz.</p>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Similar.Any())
+    {
+        <div class="ep-section-title mt-5"><h2 class="h3">Benzer ilanlar</h2></div>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @foreach (var s in Model.Similar)
+            {
+                <div class="col"><partial name="_ListingCard" model="s" view-data="ViewData" /></div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Tam ekran galeri -->
+@if (photos.Any())
+{
+    <div class="modal fade ep-lightbox" id="lightbox" tabindex="-1" aria-label="Fotoğraf galerisi" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-0 position-relative">
+                    <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Kapat" style="z-index:2"></button>
+                    <img id="lightboxImg" src="/@photos[0].FilePath" alt="" />
+                    @if (photos.Count > 1)
+                    {
+                        <button class="ep-gallery-nav prev js-gal-prev" type="button" aria-label="Önceki"><i class="fas fa-chevron-left"></i></button>
+                        <button class="ep-gallery-nav next js-gal-next" type="button" aria-label="Sonraki"><i class="fas fa-chevron-right"></i></button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/listing-detail.js" asp-append-version="true"></script>
+}

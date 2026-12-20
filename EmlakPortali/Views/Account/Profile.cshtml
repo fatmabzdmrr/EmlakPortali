@@ -1,0 +1,53 @@
+@model ProfileModel
+@{
+    ViewData["Title"] = "Hesabım";
+}
+<div class="ep-page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb ep-breadcrumb"><li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li><li class="breadcrumb-item active">Hesabım</li></ol></nav>
+        <h1>Hesabım</h1>
+    </div>
+</div>
+<div class="container ep-section">
+    <div class="row g-4">
+        <div class="col-lg-3"><partial name="~/Views/Account/_AccountNav.cshtml" /></div>
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <div class="col-sm-4"><a class="ep-cat" asp-controller="Favorite" asp-action="Index"><span class="ic"><i class="fas fa-heart"></i></span><span><span class="name d-block">@Model.FavoriteCount</span><span class="cnt">Favori ilan</span></span></a></div>
+                <div class="col-sm-4"><a class="ep-cat" asp-controller="Request" asp-action="Index"><span class="ic"><i class="fas fa-file-signature"></i></span><span><span class="name d-block">@Model.RequestCount</span><span class="cnt">Talep</span></span></a></div>
+                <div class="col-sm-4"><div class="ep-cat"><span class="ic"><i class="fas fa-comment"></i></span><span><span class="name d-block">@Model.CommentCount</span><span class="cnt">Yorum</span></span></div></div>
+            </div>
+            <div class="ep-box">
+                <h5>Kişisel bilgilerim</h5>
+                <p class="small text-muted">Kullanıcı adı: <strong>@Model.UserName</strong> · Üyelik tarihi: @Model.Created.ToString("dd.MM.yyyy")</p>
+                <form asp-action="Profile" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="05XX XXX XX XX" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label"></label>
+                            <input asp-for="City" class="form-control" />
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12"><button class="btn btn-ep" type="submit"><i class="fas fa-save me-1"></i>Bilgilerimi Kaydet</button></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,23 @@
+@model CategoryModel
+@{ ViewData["Title"] = "Kategori Sil"; }
+<h1 class="h3 mb-4 text-gray-800">Kategori Sil</h1>
+<div class="card shadow mb-4" style="max-width:640px">
+    <div class="card-body">
+        <p><i class="fas @Model.Icon text-primary mr-2"></i><strong>@Model.Name</strong> (@Model.Kind.GetDisplayName())</p>
+        @if (Model.ListingCount > 0)
+        {
+            <div class="alert alert-warning">Bu kategoriye bağlı <strong>@Model.ListingCount</strong> ilan bulunduğu için kategori silinemez. İlanları başka bir kategoriye taşıyabilir veya kategoriyi pasif yapabilirsiniz.</div>
+            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary">Kategoriyi düzenle / pasif yap</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Geri dön</a>
+        }
+        else
+        {
+            <div class="alert alert-danger">Bu kategori kalıcı olarak silinecektir. Onaylıyor musunuz?</div>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash mr-1"></i>Evet, sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

@@ -1,0 +1,101 @@
+@model ListingModel
+@{
+    var heatings = new[] { "Doğalgaz (Kombi)", "Merkezi (Pay Ölçer)", "Yerden Isıtma", "Klima", "Merkezi Klima (VRF)", "Soba", "Yok" };
+    var deeds = new[] { "Kat Mülkiyetli", "Kat İrtifaklı", "Müstakil Tapulu", "Hisseli Tapulu" };
+}
+<div asp-validation-summary="All" class="alert alert-danger small" id="valSummary"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="ep-form-section">Temel bilgiler</div>
+<div class="form-row">
+    <div class="form-group col-md-8">
+        <label asp-for="Title"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="form-group col-md-4">
+        <label asp-for="CategoryId"></label>
+        <select asp-for="CategoryId" class="form-control" asp-items="ViewBag.Categories"><option value="">Seçiniz</option></select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+    <div class="form-group col-md-4">
+        <label asp-for="ListingType"></label>
+        <select asp-for="ListingType" class="form-control" asp-items="Html.GetEnumSelectList<ListingType>()"><option value="">Seçiniz</option></select>
+        <span asp-validation-for="ListingType" class="text-danger small"></span>
+    </div>
+    <div class="form-group col-md-4">
+        <label asp-for="Price"></label>
+        <input asp-for="Price" class="form-control" type="number" min="1" step="any" />
+        <span asp-validation-for="Price" class="text-danger small"></span>
+    </div>
+    <div class="form-group col-md-4">
+        <label asp-for="Status"></label>
+        <select asp-for="Status" class="form-control" asp-items="Html.GetEnumSelectList<ListingStatus>()"></select>
+        <small class="form-text text-muted">Satıldı / Kiralandı / Pasif ilanlar listelerde görünmez.</small>
+    </div>
+    <div class="form-group col-12">
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" class="form-control" rows="7"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+    <div class="form-group col-12">
+        <div class="custom-control custom-checkbox">
+            <input asp-for="IsFeatured" class="custom-control-input" />
+            <label asp-for="IsFeatured" class="custom-control-label"></label>
+        </div>
+    </div>
+</div>
+
+<div class="ep-form-section">Konum bilgileri</div>
+<div class="form-row">
+    <div class="form-group col-md-4"><label asp-for="City"></label><input asp-for="City" class="form-control" /><span asp-validation-for="City" class="text-danger small"></span></div>
+    <div class="form-group col-md-4"><label asp-for="District"></label><input asp-for="District" class="form-control" /><span asp-validation-for="District" class="text-danger small"></span></div>
+    <div class="form-group col-md-4"><label asp-for="Neighborhood"></label><input asp-for="Neighborhood" class="form-control" /><span asp-validation-for="Neighborhood" class="text-danger small"></span></div>
+    <div class="form-group col-md-6"><label asp-for="Address"></label><input asp-for="Address" class="form-control" placeholder="Genel konum tarifi (açık adres, telefon veya e-posta yazmayınız)" /><span asp-validation-for="Address" class="text-danger small"></span></div>
+    <div class="form-group col-md-6"><label asp-for="NearbyPlaces"></label><input asp-for="NearbyPlaces" class="form-control" placeholder="Örn. Metro 500 m; okul 300 m" /><span asp-validation-for="NearbyPlaces" class="text-danger small"></span></div>
+</div>
+
+<div class="ep-form-section">Ölçüler ve yapı bilgileri</div>
+<div class="form-row">
+    <div class="form-group col-md-3"><label asp-for="GrossArea"></label><input asp-for="GrossArea" class="form-control" type="number" min="1" /><span asp-validation-for="GrossArea" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="NetArea"></label><input asp-for="NetArea" class="form-control" type="number" min="1" /><span asp-validation-for="NetArea" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="RoomCount"></label><input asp-for="RoomCount" class="form-control" placeholder="3+1" /><span asp-validation-for="RoomCount" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="BathroomCount"></label><input asp-for="BathroomCount" class="form-control" type="number" min="0" max="20" /><span asp-validation-for="BathroomCount" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="BuildingAge"></label><input asp-for="BuildingAge" class="form-control" type="number" min="0" max="300" /><span asp-validation-for="BuildingAge" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="FloorInfo"></label><input asp-for="FloorInfo" class="form-control" placeholder="3. Kat, Zemin, Dubleks" /><span asp-validation-for="FloorInfo" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="TotalFloors"></label><input asp-for="TotalFloors" class="form-control" type="number" min="1" max="200" /><span asp-validation-for="TotalFloors" class="text-danger small"></span></div>
+    <div class="form-group col-md-3 js-building"><label asp-for="HeatingType"></label>
+        <select asp-for="HeatingType" class="form-control"><option value="">Seçiniz</option>@foreach (var h in heatings) { <option value="@h">@h</option> }</select></div>
+    <div class="form-group col-md-6 js-land"><label asp-for="ZoningStatus"></label><input asp-for="ZoningStatus" class="form-control" placeholder="Örn. Villa İmarlı (Emsal 0,30)" /><span asp-validation-for="ZoningStatus" class="text-danger small"></span></div>
+</div>
+
+<div class="ep-form-section">Özellikler</div>
+<div class="form-row">
+    @foreach (var f in new[] { "HasBalcony", "HasGarden", "HasParking", "HasElevator", "IsFurnished", "InComplex", "HasPool", "HasSecurity" })
+    {
+        var buildingOnly = f is "HasBalcony" or "HasElevator" or "IsFurnished" or "HasPool";
+        <div class="form-group col-6 col-md-3 @(buildingOnly ? "js-building" : "")">
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="@f" name="@f" value="true" checked="@((bool)typeof(ListingModel).GetProperty(f)!.GetValue(Model)!)" />
+                <label class="custom-control-label" for="@f">@Html.DisplayName(f)</label>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="ep-form-section">Ücret ve tapu bilgileri</div>
+<div class="form-row">
+    <div class="form-group col-md-4"><label asp-for="Dues"></label><input asp-for="Dues" class="form-control" type="number" min="0" step="any" /><span asp-validation-for="Dues" class="text-danger small"></span></div>
+    <div class="form-group col-md-4 js-rent"><label asp-for="Deposit"></label><input asp-for="Deposit" class="form-control" type="number" min="0" step="any" /><span asp-validation-for="Deposit" class="text-danger small"></span></div>
+    <div class="form-group col-md-4"><label asp-for="DeedStatus"></label>
+        <select asp-for="DeedStatus" class="form-control"><option value="">Seçiniz</option>@foreach (var d in deeds) { <option value="@d">@d</option> }</select></div>
+</div>
+
+<div class="ep-form-section">Fotoğraf yükle</div>
+<div class="form-group">
+    <label asp-for="PhotoFiles">Fotoğraflar (birden fazla seçebilirsiniz)</label>
+    <input asp-for="PhotoFiles" type="file" class="form-control-file" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+    <small class="form-text text-muted">JPG, PNG veya WEBP · dosya başına en fazla 5 MB · ilan başına en fazla 30 fotoğraf. İlk yüklenen fotoğraf, kapak yoksa kapak olur; kapağı daha sonra değiştirebilirsiniz.</small>
+    <span asp-validation-for="PhotoFiles" class="text-danger small"></span>
+    <div class="row mt-2" id="uploadPreview"></div>
+</div>

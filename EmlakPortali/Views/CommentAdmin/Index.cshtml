@@ -1,0 +1,65 @@
+@model List<CommentModel>
+@{
+    ViewData["Title"] = "Yorumlar";
+    CommentStatus? current = ViewBag.Status;
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Yorum Onayı</h1>
+</div>
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(current == null ? "active bg-primary" : "")" asp-action="Index">Tümü</a></li>
+    @foreach (CommentStatus s in Enum.GetValues(typeof(CommentStatus)))
+    {
+        <li class="nav-item"><a class="nav-link @(current == s ? "active bg-primary" : "")" asp-action="Index" asp-route-status="@s">@s.GetDisplayName()</a></li>
+    }
+</ul>
+<div class="card shadow mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Üye</th><th>İlan</th><th style="width:40%">Yorum</th><th>Tarih</th><th>Durum</th><th class="text-right">İşlemler</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr data-id="@c.Id">
+                            <td>@c.UserFullName<div class="small text-muted">@c.UserName</div></td>
+                            <td class="small"><a href="/ilan/@c.ListingId" target="_blank">@c.ListingTitle</a></td>
+                            <td>@c.Content</td>
+                            <td class="small text-nowrap">@c.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td><span class="status-pill status-@((int)c.Status == 3 ? 3 : (int)c.Status) js-cstatus">@c.Status.GetDisplayName()</span></td>
+                            <td class="text-right text-nowrap">
+                                <button class="btn btn-sm btn-outline-success js-set" data-status="2" title="Onayla"><i class="fas fa-check"></i></button>
+                                <button class="btn btn-sm btn-outline-warning js-set" data-status="3" title="Reddet"><i class="fas fa-ban"></i></button>
+                                <button class="btn btn-sm btn-outline-danger js-del" title="Sil"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any()) { <tr><td colspan="6" class="text-center text-muted py-4">Yorum bulunmuyor.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Yorum onay / ret / silme (jQuery AJAX)
+        $(".js-set").on("click", function () {
+            var $tr = $(this).closest("tr");
+            $.ajax({
+                url: "/CommentAdmin/SetStatus", method: "POST", data: { id: $tr.data("id"), status: $(this).data("status") },
+                success: function (r) {
+                    epToast(r.status ? "success" : "error", r.message);
+                    if (r.status) $tr.find(".js-cstatus").attr("class", "status-pill status-" + r.data.status + " js-cstatus").text(r.data.statusText);
+                }
+            });
+        });
+        $(".js-del").on("click", function () {
+            if (!confirm("Yorum kalıcı olarak silinsin mi?")) return;
+            var $tr = $(this).closest("tr");
+            $.ajax({
+                url: "/CommentAdmin/Delete", method: "POST", data: { id: $tr.data("id") },
+                success: function (r) { epToast(r.status ? "success" : "error", r.message); if (r.status) $tr.fadeOut(200, function () { $tr.remove(); }); }
+            });
+        });
+    </script>
+}

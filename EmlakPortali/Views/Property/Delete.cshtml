@@ -1,0 +1,32 @@
+@model ListingModel
+@{
+    ViewData["Title"] = "İlan Sil";
+    int requestCount = ViewBag.RequestCount ?? 0;
+}
+<h1 class="h3 mb-4 text-gray-800">İlan Sil</h1>
+<div class="card shadow mb-4" style="max-width:760px">
+    <div class="card-body">
+        <div class="media mb-3">
+            <img class="ep-thumb mr-3" src="@(Model.CoverPhoto == null ? "/img/no-photo.svg" : "/" + Model.CoverPhoto)" alt="" style="width:120px;height:90px" />
+            <div class="media-body">
+                <h5 class="mb-1">@Model.Title</h5>
+                <div class="small text-muted">@Model.ListingNo · @Model.CategoryName · @Model.District / @Model.City · @Model.PhotoCount fotoğraf</div>
+            </div>
+        </div>
+        @if (requestCount > 0)
+        {
+            <div class="alert alert-warning">Bu ilana ait <strong>@requestCount</strong> talep bulunduğu için ilan silinemez (talep geçmişi korunur). İlanın durumunu <strong>Pasif</strong>, <strong>Satıldı</strong> veya <strong>Kiralandı</strong> olarak güncelleyebilirsiniz.</div>
+            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary">İlanı düzenle</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Geri dön</a>
+        }
+        else
+        {
+            <div class="alert alert-danger">İlan; fotoğrafları, favori kayıtları ve yorumlarıyla birlikte kalıcı olarak silinecektir. Onaylıyor musunuz?</div>
+            <form asp-action="Delete" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash mr-1"></i>Evet, sil</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+            </form>
+        }
+    </div>
+</div>

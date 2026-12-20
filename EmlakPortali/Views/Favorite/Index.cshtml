@@ -1,0 +1,29 @@
+@model List<ListingModel>
+@{
+    ViewData["Title"] = "Favorilerim";
+    ViewData["FavoriteIds"] = Model.Select(m => m.Id).ToHashSet();
+}
+<div class="ep-page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb ep-breadcrumb"><li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li><li class="breadcrumb-item active">Favorilerim</li></ol></nav>
+        <h1>Favorilerim</h1>
+    </div>
+</div>
+<div class="container ep-section">
+    <div class="row g-4">
+        <div class="col-lg-3"><partial name="~/Views/Account/_AccountNav.cshtml" /></div>
+        <div class="col-lg-9">
+            <div class="ep-empty ep-box @(Model.Any() ? "d-none" : "")" id="favEmpty">
+                <i class="far fa-heart d-block"></i>
+                <p>Henüz favori ilanınız yok.</p>
+                <a class="btn btn-ep" href="/ilanlar">İlanlara göz atın</a>
+            </div>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4" id="favList" data-remove-on-unfav="true">
+                @foreach (var l in Model)
+                {
+                    <div class="col js-fav-col" data-id="@l.Id"><partial name="_ListingCard" model="l" view-data="ViewData" /></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

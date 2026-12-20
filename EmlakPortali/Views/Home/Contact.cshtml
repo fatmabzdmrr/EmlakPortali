@@ -1,0 +1,120 @@
+@model ContactMessageModel
+@{
+    ViewData["Title"] = "İletişim";
+}
+<div class="ep-page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb ep-breadcrumb"><li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li><li class="breadcrumb-item active">İletişim</li></ol></nav>
+        <h1>İletişim</h1>
+        <p class="text-muted mb-0 mt-1">Sorularınızı, önerilerinizi veya ilanlarla ilgili taleplerinizi bize yazın.</p>
+    </div>
+</div>
+
+<div class="container ep-section">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="ep-box ep-contact-form">
+                <h2 class="h4 mb-1">Bize yazın</h2>
+                <p class="text-muted small mb-4">Tüm alanlar zorunludur. Mesajınız yönetici panelinde incelenir.</p>
+
+                <form asp-action="Contact" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+                    @* Botlar için gizli alan: insanlar görmez, ekran okuyucular atlar. *@
+                    <div class="ep-hp" aria-hidden="true">
+                        <label for="Website">Web siteniz</label>
+                        <input asp-for="Website" tabindex="-1" autocomplete="off" />
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" autocomplete="given-name" maxlength="50" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" autocomplete="family-name" maxlength="50" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" type="email" class="form-control" autocomplete="email" maxlength="100" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Subject" class="form-label"></label>
+                            <input asp-for="Subject" class="form-control" maxlength="120" />
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Message" class="form-label"></label>
+                            <textarea asp-for="Message" class="form-control" rows="6" maxlength="2000"></textarea>
+                            <div class="d-flex justify-content-between">
+                                <span asp-validation-for="Message" class="text-danger small"></span>
+                                <span class="small text-muted ms-auto"><span id="msgCount">0</span> / 2000</span>
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                            <button type="submit" class="btn btn-ep px-4"><i class="fas fa-paper-plane me-2"></i>Mesajı Gönder</button>
+                            <span class="small text-muted">Demo projedir; mesajlar yalnızca sitenin veri tabanına kaydedilir, e-posta gönderilmez.</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="ep-box mb-4">
+                <h2 class="h5 mb-3">İletişim bilgileri</h2>
+                <div class="ep-contact-item">
+                    <span class="ep-contact-icon"><i class="fas fa-envelope"></i></span>
+                    <div>
+                        <div class="small text-muted">E-posta (temsilî)</div>
+                        <div class="fw-semibold">@Config["SiteInfo:Email"]</div>
+                    </div>
+                </div>
+                <div class="ep-contact-item">
+                    <span class="ep-contact-icon"><i class="fas fa-file-signature"></i></span>
+                    <div>
+                        <div class="small text-muted">İlan talepleri</div>
+                        <div>İlan sayfasındaki <strong>Satın Alma / Kiralama Talebi</strong> formunu kullanın; durumunu <a asp-controller="Request" asp-action="Index">Taleplerim</a> sayfasından izleyin.</div>
+                    </div>
+                </div>
+                <p class="ep-note mb-0 mt-3"><i class="fas fa-info-circle me-1"></i>Eğitim amaçlı demo sitedir; iletişim bilgileri temsilîdir.</p>
+            </div>
+
+            <div class="ep-box">
+                <h2 class="h5 mb-3">Sık sorulan sorular</h2>
+                <div class="accordion accordion-flush" id="faq">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f1">Talep göndermek satın aldığım anlamına mı gelir?</button></h3>
+                        <div id="f1" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">Hayır. Talep yalnızca ilgilendiğinizi bildirir. Yönetici talebi inceleyip onaylar veya reddeder; satış ya da kiralama ayrıca gerçekleştirilir.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f2">Yorumum neden hemen görünmüyor?</button></h3>
+                        <div id="f2" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">Yorumlar yönetici onayından sonra yayınlanır. Onay bekleyen yorumunuzu ilan sayfasında yalnızca siz görebilirsiniz.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f3">Favori eklemek için üye olmam gerekir mi?</button></h3>
+                        <div id="f3" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">Evet. Favoriler, talepler ve yorumlar hesabınıza bağlıdır ve yalnızca siz görebilirsiniz.</div></div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#f4">İletişim formuna yazdığım mesaj nereye gider?</button></h3>
+                        <div id="f4" class="accordion-collapse collapse" data-bs-parent="#faq"><div class="accordion-body text-muted">Mesajınız sitenin veri tabanına kaydedilir ve yönetici panelindeki Mesajlar bölümünde görünür. Herhangi bir e-posta adresine gönderilmez.</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Mesaj karakter sayacı
+        $(function () {
+            var $m = $("#Message"), $c = $("#msgCount");
+            var upd = function () { $c.text($m.val().length); };
+            $m.on("input", upd); upd();
+        });
+    </script>
+}

@@ -1,0 +1,190 @@
+@model HomeModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    ViewData["FavoriteIds"] = Model.FavoriteIds;
+    var heroStyle = string.IsNullOrEmpty(Model.HeroPhoto) ? "" : $"background-image:url('/{Model.HeroPhoto}')";
+}
+
+<section class="ep-hero" style="@heroStyle">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <div class="ep-eyebrow mb-2">Satılık &amp; Kiralık Emlak İlanları</div>
+                <h1 class="mb-3">Yaşamınıza uygun evi, ofisi ya da arsayı kolayca bulun</h1>
+                <p class="lead mb-0">Villa, rezidans, daire, iş yeri ve arsa ilanlarını detaylı filtrelerle inceleyin; beğendiğiniz ilan için satın alma veya kiralama talebinizi iletin.</p>
+            </div>
+            <div class="col-lg-6">
+                <form class="ep-search" method="get" action="/ilanlar" id="heroSearch">
+                    <ul class="nav nav-pills mb-3" role="tablist">
+                        <li class="nav-item"><button type="button" class="nav-link active js-type" data-type="">Tümü</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link js-type" data-type="Satilik">Satılık</button></li>
+                        <li class="nav-item"><button type="button" class="nav-link js-type" data-type="Kiralik">Kiralık</button></li>
+                    </ul>
+                    <input type="hidden" name="Type" id="heroType" />
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label" for="heroKeyword">Anahtar kelime</label>
+                            <input class="form-control" id="heroKeyword" name="Keyword" placeholder="Örn. deniz manzaralı, havuzlu, EP100001" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="heroCategory">Kategori</label>
+                            <select class="form-select" id="heroCategory" name="CategoryId">
+                                <option value="">Tüm kategoriler</option>
+                                @foreach (var c in Model.Categories)
+                                {
+                                    <option value="@c.Id">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="heroCity">Şehir</label>
+                            <select class="form-select" id="heroCity" name="City">
+                                <option value="">Tüm şehirler</option>
+                                @foreach (var c in Model.Cities)
+                                {
+                                    <option value="@c">@c</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="heroMin">En düşük fiyat</label>
+                            <input class="form-control" type="number" min="0" id="heroMin" name="MinPrice" placeholder="TL" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="heroMax">En yüksek fiyat</label>
+                            <input class="form-control" type="number" min="0" id="heroMax" name="MaxPrice" placeholder="TL" />
+                        </div>
+                        <div class="col-12 d-grid mt-3">
+                            <button class="btn btn-ep btn-lg" type="submit"><i class="fas fa-search me-2"></i>İlanları Ara</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ep-stats">
+    <div class="container">
+        <div class="row row-cols-2 row-cols-md-4">
+            <div class="ep-stat"><div class="num">@Model.ActiveCount</div><div class="lbl">Yayındaki ilan</div></div>
+            <div class="ep-stat"><div class="num">@Model.SaleCount</div><div class="lbl">Satılık ilan</div></div>
+            <div class="ep-stat"><div class="num">@Model.RentCount</div><div class="lbl">Kiralık ilan</div></div>
+            <div class="ep-stat"><div class="num">@Model.CityCount</div><div class="lbl">Şehir</div></div>
+        </div>
+    </div>
+</section>
+
+<section class="ep-section">
+    <div class="container">
+        <div class="ep-section-title">
+            <div>
+                <div class="ep-eyebrow">Kategoriler</div>
+                <h2>Aradığınız mülk türünü seçin</h2>
+            </div>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var c in Model.Categories)
+            {
+                <div class="col">
+                    <a class="ep-cat" href="/kategori/@c.Slug">
+                        <span class="ic"><i class="fas @c.Icon"></i></span>
+                        <span>
+                            <span class="name d-block">@c.Name</span>
+                            <span class="cnt">@c.ListingCount aktif ilan</span>
+                        </span>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@if (Model.Featured.Any())
+{
+    <section class="ep-section bg-white border-top border-bottom">
+        <div class="container">
+            <div class="ep-section-title">
+                <div>
+                    <div class="ep-eyebrow">Vitrin</div>
+                    <h2>Öne çıkan ilanlar</h2>
+                </div>
+                <a class="btn btn-outline-ep" href="/ilanlar">Tüm ilanları gör <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                @foreach (var l in Model.Featured)
+                {
+                    <div class="col"><partial name="_ListingCard" model="l" view-data="ViewData" /></div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="ep-section">
+    <div class="container">
+        <div class="ep-section-title">
+            <div>
+                <div class="ep-eyebrow">Yeni eklenenler</div>
+                <h2>Son ilanlar</h2>
+            </div>
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-ep" href="/satilik">Satılık</a>
+                <a class="btn btn-outline-ep" href="/kiralik">Kiralık</a>
+            </div>
+        </div>
+        @if (Model.Latest.Any())
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+                @foreach (var l in Model.Latest)
+                {
+                    <div class="col"><partial name="_ListingCard" model="l" view-data="ViewData" /></div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ep-empty"><i class="fas fa-home d-block"></i>Henüz yayında ilan bulunmuyor.</div>
+        }
+    </div>
+</section>
+
+<section class="ep-section pt-0">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="ep-box h-100">
+                    <div class="ep-cat border-0 p-0 mb-2"><span class="ic"><i class="fas fa-search"></i></span><span class="name">1. İlanları inceleyin</span></div>
+                    <p class="text-muted mb-0">Kategori, şehir, fiyat, metrekare ve özelliklere göre filtreleyin; fotoğraf galerisi ve konum bilgileriyle ilanı ayrıntılı inceleyin.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ep-box h-100">
+                    <div class="ep-cat border-0 p-0 mb-2"><span class="ic"><i class="fas fa-heart"></i></span><span class="name">2. Favorilerinize ekleyin</span></div>
+                    <p class="text-muted mb-0">Üye olarak beğendiğiniz ilanları favorilerinizde saklayın ve daha sonra kolayca karşılaştırın.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ep-box h-100">
+                    <div class="ep-cat border-0 p-0 mb-2"><span class="ic"><i class="fas fa-file-signature"></i></span><span class="name">3. Talebinizi iletin</span></div>
+                    <p class="text-muted mb-0">Satın alma veya kiralama talebinizi gönderin, durumunu Taleplerim sayfasından anlık olarak takip edin.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Ana sayfa arama kutusundaki Satılık / Kiralık sekmeleri
+        $(".js-type").on("click", function () {
+            $(".js-type").removeClass("active");
+            $(this).addClass("active");
+            $("#heroType").val($(this).data("type"));
+        });
+        // Boş alanları adrese eklememek için gönderimden önce devre dışı bırak
+        $("#heroSearch").on("submit", function () {
+            $(this).find("input, select").each(function () { if (!$(this).val()) $(this).prop("disabled", true); });
+        });
+    </script>
+}

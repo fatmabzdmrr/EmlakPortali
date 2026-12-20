@@ -1,0 +1,143 @@
+@model ListingFilterModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var formAction = Context.Request.Path.Value;
+    var lockType = action == "Satilik" || action == "Kiralik";
+    var lockCategory = action == "Category";
+    var heatings = new[] { "Doğalgaz (Kombi)", "Merkezi (Pay Ölçer)", "Yerden Isıtma", "Klima", "Merkezi Klima (VRF)", "Soba", "Yok" };
+    var rooms = new[] { "1+0", "1+1", "2+1", "3+1", "4+1", "5+" };
+}
+<div class="ep-page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb ep-breadcrumb"><li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li><li class="breadcrumb-item active">@Model.PageTitle</li></ol></nav>
+        <h1>@Model.PageTitle</h1>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Gelişmiş filtreleme -->
+        <aside class="col-lg-3">
+            <button class="btn btn-outline-ep w-100 d-lg-none mb-2" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel" aria-expanded="false" aria-controls="filterPanel">
+                <i class="fas fa-sliders-h me-1"></i>Filtreleri göster / gizle
+            </button>
+            <div class="collapse d-lg-block" id="filterPanel">
+                <form id="filterForm" class="ep-filter" method="get" action="@formAction">
+                    <h6>Arama</h6>
+                    <input class="form-control" name="Keyword" value="@Model.Keyword" placeholder="Kelime veya ilan no" aria-label="Anahtar kelime" />
+
+                    @if (!lockType)
+                    {
+                        <h6>İlan türü</h6>
+                        <select class="form-select" name="Type" aria-label="İlan türü">
+                            <option value="">Tümü</option>
+                            <option value="Satilik" selected="@(Model.Type == ListingType.Satilik)">Satılık</option>
+                            <option value="Kiralik" selected="@(Model.Type == ListingType.Kiralik)">Kiralık</option>
+                        </select>
+                    }
+                    @if (!lockCategory)
+                    {
+                        <h6>Kategori</h6>
+                        <select class="form-select" name="CategoryId" aria-label="Kategori">
+                            <option value="">Tüm kategoriler</option>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">@c.Name</option>
+                            }
+                        </select>
+                    }
+
+                    <h6>Konum</h6>
+                    <select class="form-select mb-2" name="City" aria-label="Şehir">
+                        <option value="">Tüm şehirler</option>
+                        @foreach (var c in Model.Cities)
+                        {
+                            <option value="@c" selected="@(Model.City == c)">@c</option>
+                        }
+                    </select>
+                    <input class="form-control" name="District" value="@Model.District" placeholder="İlçe" aria-label="İlçe" />
+
+                    <h6>Fiyat (TL)</h6>
+                    <div class="row g-2">
+                        <div class="col-6"><input class="form-control" type="number" min="0" name="MinPrice" value="@Model.MinPrice" placeholder="En az" aria-label="En düşük fiyat" /></div>
+                        <div class="col-6"><input class="form-control" type="number" min="0" name="MaxPrice" value="@Model.MaxPrice" placeholder="En çok" aria-label="En yüksek fiyat" /></div>
+                    </div>
+
+                    <h6>Metrekare (brüt)</h6>
+                    <div class="row g-2">
+                        <div class="col-6"><input class="form-control" type="number" min="0" name="MinArea" value="@Model.MinArea" placeholder="En az" aria-label="En az metrekare" /></div>
+                        <div class="col-6"><input class="form-control" type="number" min="0" name="MaxArea" value="@Model.MaxArea" placeholder="En çok" aria-label="En çok metrekare" /></div>
+                    </div>
+
+                    <h6>Oda sayısı</h6>
+                    <select class="form-select" name="RoomCount" aria-label="Oda sayısı">
+                        <option value="">Farketmez</option>
+                        @foreach (var r in rooms)
+                        {
+                            <option value="@r" selected="@(Model.RoomCount == r)">@r</option>
+                        }
+                    </select>
+
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <h6>Banyo (en az)</h6>
+                            <select class="form-select" name="MinBathroom" aria-label="En az banyo">
+                                <option value="">-</option>
+                                @for (var i = 1; i <= 4; i++) { <option value="@i" selected="@(Model.MinBathroom == i)">@i+</option> }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <h6>Bina yaşı</h6>
+                            <select class="form-select" name="MaxBuildingAge" aria-label="En fazla bina yaşı">
+                                <option value="">-</option>
+                                @foreach (var a in new[] { 0, 5, 10, 20, 30 }) { <option value="@a" selected="@(Model.MaxBuildingAge == a)">@(a == 0 ? "Sıfır" : a + " yaş ve altı")</option> }
+                            </select>
+                        </div>
+                    </div>
+
+                    <h6>Isıtma</h6>
+                    <select class="form-select" name="HeatingType" aria-label="Isıtma">
+                        <option value="">Farketmez</option>
+                        @foreach (var h in heatings) { <option value="@h" selected="@(Model.HeatingType == h)">@h</option> }
+                    </select>
+
+                    <h6>Özellikler</h6>
+                    @{
+                        var feats = new (string Name, string Label, bool Val)[] {
+                            ("HasBalcony","Balkon",Model.HasBalcony), ("HasGarden","Bahçe",Model.HasGarden), ("HasParking","Otopark",Model.HasParking),
+                            ("HasElevator","Asansör",Model.HasElevator), ("IsFurnished","Eşyalı",Model.IsFurnished), ("InComplex","Site içerisinde",Model.InComplex), ("HasPool","Havuz",Model.HasPool) };
+                    }
+                    <div class="row g-1">
+                        @foreach (var f in feats)
+                        {
+                            <div class="col-6 col-lg-12 col-xl-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="@f.Name" value="true" id="f_@f.Name" checked="@f.Val" />
+                                    <label class="form-check-label small" for="f_@f.Name">@f.Label</label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <input type="hidden" name="Sort" id="sortHidden" value="@Model.Sort" />
+                    <input type="hidden" name="Page" id="pageHidden" value="1" />
+                    <div class="d-grid gap-2 mt-3">
+                        <button class="btn btn-ep" type="submit"><i class="fas fa-filter me-1"></i>Filtrele</button>
+                        <a class="btn btn-light border" href="@formAction" id="clearFilters">Filtreleri temizle</a>
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Sonuçlar (AJAX ile yenilenir) -->
+        <section class="col-lg-9">
+            <div id="listingResults">
+                <partial name="_ListingResults" model="Model" />
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/listing-filter.js" asp-append-version="true"></script>
+}

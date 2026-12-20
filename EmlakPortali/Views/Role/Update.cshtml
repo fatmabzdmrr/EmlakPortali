@@ -1,0 +1,7 @@
+@model RoleModel
+@{ ViewData["Title"] = "Rol Düzenle"; }
+<h1 class="h3 mb-4 text-gray-800">Rol Düzenle</h1>
+<div class="card shadow mb-4" style="max-width:640px"><div class="card-body">
+    <form asp-action="Update" method="post" novalidate><partial name="_Form" model="Model" /></form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

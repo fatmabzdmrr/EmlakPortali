@@ -1,0 +1,7 @@
+@model List<Category>
+@foreach (var c in Model)
+{
+    <li><a class="dropdown-item" href="/kategori/@c.Slug"><i class="fas @c.Icon"></i>@c.Name</a></li>
+}
+<li><hr class="dropdown-divider"></li>
+<li><a class="dropdown-item" href="/ilanlar"><i class="fas fa-th-large"></i>Tüm İlanlar</a></li>

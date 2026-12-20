@@ -1,0 +1,46 @@
+@model ListingModel
+@{
+    var favIds = ViewData["FavoriteIds"] as HashSet<int> ?? new HashSet<int>();
+    var isFav = favIds.Contains(Model.Id);
+    var url = $"/ilan/{Model.Id}/{EnumHelper.ToSlug(Model.Title)}";
+    var img = string.IsNullOrEmpty(Model.CoverPhoto) ? "/img/no-photo.svg" : "/" + Model.CoverPhoto;
+}
+<article class="ep-card">
+    <div class="ep-card-img">
+        <a href="@url"><img src="@img" alt="@Model.Title" loading="lazy" /></a>
+        <span class="ep-badge @(Model.ListingType == ListingType.Kiralik ? "ep-badge-rent" : "ep-badge-sale")">@Model.ListingType?.GetDisplayName()</span>
+        @if (Model.Status != ListingStatus.Aktif)
+        {
+            <span class="ep-badge-status">@Model.Status.GetDisplayName()</span>
+        }
+        @if (Model.PhotoCount > 0)
+        {
+            <span class="ep-photo-count"><i class="fas fa-camera me-1"></i>@Model.PhotoCount</span>
+        }
+        <button type="button" class="ep-fav-btn js-fav @(isFav ? "active" : "")" data-id="@Model.Id"
+                aria-label="@(isFav ? "Favorilerden çıkar" : "Favorilere ekle")" title="@(isFav ? "Favorilerden çıkar" : "Favorilere ekle")">
+            <i class="@(isFav ? "fas" : "far") fa-heart"></i>
+        </button>
+    </div>
+    <div class="ep-card-body">
+        <div class="ep-card-meta">@Model.CategoryName · <i class="fas fa-map-marker-alt"></i> @Model.District, @Model.City</div>
+        <a href="@url" class="ep-card-title">@Model.Title</a>
+        <div class="ep-card-feats">
+            <span><i class="fas fa-ruler-combined"></i>@Model.GrossArea m²</span>
+            @if (Model.CategoryKind == PropertyKind.Arsa)
+            {
+                <span><i class="fas fa-map"></i>@Model.ZoningStatus</span>
+            }
+            else
+            {
+                @if (!string.IsNullOrEmpty(Model.RoomCount)) { <span><i class="fas fa-door-open"></i>@Model.RoomCount</span> }
+                @if (Model.BathroomCount.HasValue) { <span><i class="fas fa-bath"></i>@Model.BathroomCount banyo</span> }
+                @if (Model.BuildingAge.HasValue) { <span><i class="fas fa-building"></i>@Model.BuildingAge yaşında</span> }
+            }
+        </div>
+        <div class="ep-price">
+            @((Model.Price ?? 0).ToString("N0", new System.Globalization.CultureInfo("tr-TR"))) TL
+            @if (Model.ListingType == ListingType.Kiralik) { <small>/ ay</small> }
+        </div>
+    </div>
+</article>

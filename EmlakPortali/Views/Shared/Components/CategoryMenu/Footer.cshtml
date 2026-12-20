@@ -1,0 +1,7 @@
+@model List<Category>
+<ul>
+    @foreach (var c in Model)
+    {
+        <li><a href="/kategori/@c.Slug">@c.Name</a></li>
+    }
+</ul>

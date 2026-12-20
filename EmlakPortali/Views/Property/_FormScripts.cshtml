@@ -1,0 +1,26 @@
+@{
+    var kinds = ViewBag.CategoryKinds as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+<script>
+    // Kategori türüne göre alanları göster / gizle (1: Konut, 2: İş Yeri, 3: Arsa) ve kiralıkta depozito alanı
+    var categoryKinds = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(kinds));
+    function refreshFields() {
+        var kind = categoryKinds[$("#CategoryId").val()] || 1;
+        $(".js-building").toggle(kind !== 3);
+        $(".js-land").toggle(kind === 3);
+        $(".js-rent").toggle($("#ListingType").val() === "2");
+    }
+    $("#CategoryId, #ListingType").on("change", refreshFields);
+    refreshFields();
+
+    // Yüklenecek fotoğrafların önizlemesi
+    $("#PhotoFiles").on("change", function () {
+        var $p = $("#uploadPreview").empty();
+        $.each(this.files, function (i, f) {
+            if (!f.type.match(/^image\//)) return;
+            var url = URL.createObjectURL(f);
+            $p.append('<div class="col-4 col-md-2 mb-2"><img src="' + url + '" class="img-fluid rounded" alt="" /><div class="small text-truncate">' + epEscape(f.name) + '</div></div>');
+        });
+    });
+    if ($("#valSummary li").length === 0 || $("#valSummary li").text().trim() === "") $("#valSummary").hide();
+</script>

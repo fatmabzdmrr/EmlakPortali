@@ -1,0 +1,32 @@
+@model UserModel
+@{
+    var allRoles = ViewBag.AllRoles as List<string> ?? new();
+    var isNew = string.IsNullOrEmpty(Model.Id);
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+<input type="hidden" asp-for="Id" />
+<div class="form-row">
+    <div class="form-group col-md-6"><label asp-for="FullName"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+    <div class="form-group col-md-6"><label asp-for="UserName"></label><input asp-for="UserName" class="form-control" /><span asp-validation-for="UserName" class="text-danger small"></span></div>
+    <div class="form-group col-md-6"><label asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+    <div class="form-group col-md-3"><label asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" class="form-control" placeholder="05XX XXX XX XX" /><span asp-validation-for="PhoneNumber" class="text-danger small"></span></div>
+    <div class="form-group col-md-3"><label asp-for="City"></label><input asp-for="City" class="form-control" /></div>
+    <div class="form-group col-md-6">
+        <label asp-for="Password">@(isNew ? "Parola" : "Yeni parola (değiştirmek istemiyorsanız boş bırakın)")</label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+        <small class="form-text text-muted">En az 8 karakter; büyük harf, küçük harf ve rakam.</small>
+    </div>
+    <div class="form-group col-md-6">
+        <label>Roller (yetkiler)</label>
+        @foreach (var r in allRoles)
+        {
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="role_@r" name="Roles" value="@r" checked="@Model.Roles.Contains(r)" />
+                <label class="custom-control-label" for="role_@r">@r @(r == AppRoles.Admin ? "— yönetim paneline tam erişim" : r == AppRoles.Editor ? "— ilan yönetimi ve yorum onayı" : r == AppRoles.Uye ? "— favori, talep ve yorum" : "— kodda yetki karşılığı yok")</label>
+            </div>
+        }
+    </div>
+</div>
+<button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Kaydet</button>
+<a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>

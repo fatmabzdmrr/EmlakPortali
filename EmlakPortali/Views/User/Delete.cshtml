@@ -1,0 +1,13 @@
+@model UserModel
+@{ ViewData["Title"] = "Kullanıcı Sil"; }
+<h1 class="h3 mb-4 text-gray-800">Kullanıcı Sil</h1>
+<div class="card shadow mb-4" style="max-width:640px"><div class="card-body">
+    <p><strong>@Model.FullName</strong> (@Model.UserName) — @Model.Email</p>
+    <p>Roller: @string.Join(", ", Model.Roles)</p>
+    <div class="alert alert-danger">Kullanıcı; favorileri, talepleri ve yorumlarıyla birlikte kalıcı olarak silinecektir. Onaylıyor musunuz?</div>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger"><i class="fas fa-trash mr-1"></i>Evet, sil</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </form>
+</div></div>

@@ -1,0 +1,166 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string? a = null) => ctrl == c && (a == null || act == a) ? "active" : "";
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name;
+    var siteName = Config["SiteInfo:Name"];
+    // Editör yalnızca ilan ve yorum yönetimini görür; diğer menüler yalnızca Admin içindir.
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@ViewData["Title"] - Yönetim Paneli</title>
+    <link href="~/sbadmin/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800" rel="stylesheet">
+    <link href="~/sbadmin/css/sb-admin-2.min.css" rel="stylesheet">
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true">
+</head>
+<body id="page-top">
+    <form id="afForm" class="d-none">@Html.AntiForgeryToken()</form>
+    <div id="wrapper">
+        <!-- Kenar menü (SB Admin 2) -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-controller="Admin" asp-action="Index">
+                <div class="sidebar-brand-icon"><i class="fas fa-home"></i></div>
+                <div class="sidebar-brand-text mx-3">@siteName</div>
+            </a>
+            <hr class="sidebar-divider my-0">
+            <li class="nav-item @Active("Admin", "Index")">
+                <a class="nav-link" asp-controller="Admin" asp-action="Index"><i class="fas fa-fw fa-tachometer-alt"></i><span>Genel Bakış</span></a>
+            </li>
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">İlan Yönetimi</div>
+            <li class="nav-item @Active("Property")">
+                <a class="nav-link" asp-controller="Property" asp-action="Index"><i class="fas fa-fw fa-building"></i><span>İlanlar</span></a>
+            </li>
+            @if (isAdmin)
+            {
+            <li class="nav-item @Active("Category")">
+                <a class="nav-link" asp-controller="Category" asp-action="Index"><i class="fas fa-fw fa-list"></i><span>Kategoriler</span></a>
+            </li>
+            <li class="nav-item @Active("RequestAdmin")">
+                <a class="nav-link" asp-controller="RequestAdmin" asp-action="Index"><i class="fas fa-fw fa-file-signature"></i><span>Talepler</span>
+                    <span class="badge badge-warning ml-1 js-stat-pendingRequests"></span></a>
+            </li>
+            }
+            <li class="nav-item @Active("CommentAdmin")">
+                <a class="nav-link" asp-controller="CommentAdmin" asp-action="Index"><i class="fas fa-fw fa-comments"></i><span>Yorumlar</span>
+                    <span class="badge badge-warning ml-1 js-stat-pendingComments"></span></a>
+            </li>
+            @if (isAdmin)
+            {
+            <li class="nav-item @Active("MessageAdmin")">
+                <a class="nav-link" asp-controller="MessageAdmin" asp-action="Index"><i class="fas fa-fw fa-envelope"></i><span>Mesajlar</span>
+                    <span class="badge badge-warning ml-1 js-stat-unreadMessages"></span></a>
+            </li>
+            <hr class="sidebar-divider">
+            <div class="sidebar-heading">Üyelik</div>
+            <li class="nav-item @Active("User")">
+                <a class="nav-link" asp-controller="User" asp-action="Index"><i class="fas fa-fw fa-users"></i><span>Kullanıcılar</span></a>
+            </li>
+            <li class="nav-item @Active("Role")">
+                <a class="nav-link" asp-controller="Role" asp-action="Index"><i class="fas fa-fw fa-user-shield"></i><span>Roller ve Yetkiler</span></a>
+            </li>
+            }
+            else
+            {
+            <hr class="sidebar-divider">
+            }
+            <li class="nav-item @Active("Admin", "Notifications")">
+                <a class="nav-link" asp-controller="Admin" asp-action="Notifications"><i class="fas fa-fw fa-bell"></i><span>Bildirimler</span></a>
+            </li>
+            <hr class="sidebar-divider">
+            <li class="nav-item">
+                <a class="nav-link" href="/" target="_blank"><i class="fas fa-fw fa-external-link-alt"></i><span>Siteyi Görüntüle</span></a>
+            </li>
+            <hr class="sidebar-divider d-none d-md-block">
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle" aria-label="Menüyü daralt"></button>
+            </div>
+        </ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+                <!-- Üst çubuk -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3" aria-label="Menüyü aç"><i class="fa fa-bars"></i></button>
+                    <span class="small text-muted d-none d-sm-inline" title="SignalR bağlantı durumu"><span class="ep-live-dot" id="liveDot"></span><span id="liveText">Canlı bağlantı kuruluyor…</span></span>
+                    <ul class="navbar-nav ml-auto">
+                        <!-- Bildirimler (SignalR ile anlık güncellenir) -->
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Bildirimler">
+                                <i class="fas fa-bell fa-fw"></i>
+                                <span class="badge badge-danger badge-counter" id="notifCount"></span>
+                            </a>
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="alertsDropdown">
+                                <h6 class="dropdown-header">Bildirimler</h6>
+                                <div id="notifList"><span class="dropdown-item small text-gray-500">Yükleniyor…</span></div>
+                                <a class="dropdown-item text-center small text-gray-600" href="#" id="markAllRead">Tümünü okundu işaretle</a>
+                                <a class="dropdown-item text-center small text-gray-600" asp-controller="Admin" asp-action="Notifications">Tüm bildirimler</a>
+                            </div>
+                        </li>
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="badge badge-gold mr-2">@(isAdmin ? "Yönetici" : "Editör")</span>
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">@fullName</span>
+                                <i class="fas fa-user-circle fa-lg text-gray-400"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile"><i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>Hesabım</a>
+                                <a class="dropdown-item" href="/"><i class="fas fa-globe fa-sm fa-fw mr-2 text-gray-400"></i>Siteye dön</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal"><i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>Oturumu Kapat</a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="container-fluid">
+                    <div id="liveInfo" class="alert alert-info py-2 small" style="display:none"></div>
+                    @RenderBody()
+                </div>
+            </div>
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto"><span>&copy; @DateTime.Now.Year @siteName — Yönetim Paneli (SB Admin 2 şablonu)</span></div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <a class="scroll-to-top rounded" href="#page-top" aria-label="Yukarı"><i class="fas fa-angle-up"></i></a>
+
+    <!-- Oturum kapatma onayı -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutTitle" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutTitle">Oturumu Kapat</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Kapat"><span aria-hidden="true">×</span></button>
+                </div>
+                <div class="modal-body">Oturumunuz kapatılacaktır. Onaylıyor musunuz?</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Vazgeç</button>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-primary">Evet, kapat</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/sbadmin/vendor/jquery/jquery.min.js"></script>
+    <script src="~/sbadmin/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/sbadmin/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/sbadmin/js/sb-admin-2.min.js"></script>
+    <script src="~/js/signalr.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @await Component.InvokeAsync("Notyf")
+</body>
+</html>

@@ -1,0 +1,40 @@
+@model LoginModel
+@{
+    // Yönetici Girişi bağlantısından gelindiyse (returnUrl /Admin ile başlıyorsa) başlık değişir.
+    // Giriş yine ASP.NET Identity ile yapılır; panele yalnızca Admin rolündeki kullanıcılar erişebilir.
+    var isAdminLogin = Model?.ReturnUrl?.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase) == true;
+    ViewData["Title"] = isAdminLogin ? "Yönetici Girişi" : "Oturum Aç";
+}
+<div class="container">
+    <div class="ep-auth">
+        <div class="ep-box">
+            <div class="text-center mb-4">
+                <span class="ep-logo mb-2"><i class="fas @(isAdminLogin ? "fa-user-shield" : "fa-home")"></i></span>
+                <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+                <p class="text-muted small mb-0">@(isAdminLogin ? "Yönetim paneline yalnızca Yönetici (Admin) rolündeki hesaplar erişebilir." : "Favorilerinize, taleplerinize ve hesabınıza erişin.")</p>
+            </div>
+            <form asp-action="Login" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="mb-3">
+                    <label asp-for="UserName" class="form-label"></label>
+                    <input asp-for="UserName" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="UserName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="KeepMe" class="form-check-input" />
+                    <label asp-for="KeepMe" class="form-check-label"></label>
+                </div>
+                <button type="submit" class="btn btn-ep w-100 btn-lg">Oturum Aç</button>
+            </form>
+            <hr />
+            <p class="text-center mb-0 small">Hesabınız yok mu? <a asp-action="Register">Hemen üye olun</a></p>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

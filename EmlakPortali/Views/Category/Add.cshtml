@@ -1,0 +1,9 @@
+@model CategoryModel
+@{ ViewData["Title"] = "Kategori Ekle"; }
+<h1 class="h3 mb-4 text-gray-800">Kategori Ekle</h1>
+<div class="card shadow mb-4" style="max-width:860px">
+    <div class="card-body">
+        <form asp-action="Add" method="post" novalidate><partial name="_Form" model="Model" /></form>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script>$("#Icon").on("input", function () { $("#iconPreview").attr("class", "fas " + $(this).val()); });</script> }

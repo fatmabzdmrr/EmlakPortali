@@ -1,0 +1,16 @@
+@model RoleModel
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+<input type="hidden" asp-for="Id" />
+<div class="form-group">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" class="form-control" readonly="@Model.IsSystemRole" />
+    <span asp-validation-for="Name" class="text-danger small"></span>
+    @if (Model.IsSystemRole) { <small class="form-text text-muted">Sistem rolünün adı değiştirilemez.</small> }
+</div>
+<div class="form-group">
+    <label asp-for="Description"></label>
+    <input asp-for="Description" class="form-control" />
+    <span asp-validation-for="Description" class="text-danger small"></span>
+</div>
+<button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Kaydet</button>
+<a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>

@@ -1,0 +1,73 @@
+@model List<RequestModel>
+@{
+    ViewData["Title"] = "Taleplerim";
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+<div class="ep-page-head">
+    <div class="container">
+        <nav aria-label="breadcrumb"><ol class="breadcrumb ep-breadcrumb"><li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li><li class="breadcrumb-item active">Taleplerim</li></ol></nav>
+        <h1>Taleplerim</h1>
+    </div>
+</div>
+<div class="container ep-section">
+    <div class="row g-4">
+        <div class="col-lg-3"><partial name="~/Views/Account/_AccountNav.cshtml" /></div>
+        <div class="col-lg-9">
+            @if (!Model.Any())
+            {
+                <div class="ep-empty ep-box">
+                    <i class="fas fa-file-signature d-block"></i>
+                    <p>Henüz bir satın alma veya kiralama talebiniz yok.</p>
+                    <a class="btn btn-ep" href="/ilanlar">İlanlara göz atın</a>
+                </div>
+            }
+            else
+            {
+                <div class="ep-box">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <p class="mb-0 small text-muted">Talep durumları yönetici güncellediğinde bu sayfada anlık olarak değişir.</p>
+                        <button type="button" class="btn btn-sm btn-outline-ep" id="refreshStatuses"><i class="fas fa-sync-alt me-1"></i>Durumları yenile</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="small text-muted">
+                                <tr><th>İlan</th><th>Talep</th><th>Tarih</th><th>Durum</th><th>Yönetici notu</th><th></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model)
+                                {
+                                    <tr data-request-id="@r.Id">
+                                        <td style="min-width:220px">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <img src="@(r.ListingCover == null ? "/img/no-photo.svg" : "/" + r.ListingCover)" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px" />
+                                                <div>
+                                                    <a href="/ilan/@r.ListingId" class="fw-semibold">@r.ListingTitle</a>
+                                                    <div class="small text-muted">@r.ListingNo · @r.ListingPrice.ToString("N0", tr) TL</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@r.RequestType.GetDisplayName()</td>
+                                        <td class="small">@r.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td><span class="ep-status ep-status-@((int)r.Status) js-status">@r.Status.GetDisplayName()</span></td>
+                                        <td class="small js-note">@(r.AdminNote ?? "-")</td>
+                                        <td class="text-end">
+                                            @if (r.Status == RequestStatus.Beklemede)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-danger js-cancel" data-id="@r.Id">İptal et</button>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr class="small text-muted"><td colspan="6" class="pt-0 border-top-0">Mesajınız: @r.Message</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/signalr.js"></script>
+    <script src="~/js/my-requests.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+<div class="container ep-section">
+    <div class="ep-box text-center mx-auto" style="max-width:560px">
+        <i class="fas fa-exclamation-triangle fa-3x text-gold mb-3"></i>
+        <h1 class="h3">Beklenmeyen bir hata oluştu</h1>
+        <p class="text-muted">İşleminiz sırasında bir sorun oluştu. Lütfen daha sonra tekrar deneyiniz.</p>
+        @if (Model?.ShowRequestId == true)
+        {
+            <p class="small text-muted">İstek kimliği: <code>@Model.RequestId</code></p>
+        }
+        <a class="btn btn-ep" asp-controller="Home" asp-action="Index">Ana Sayfaya Dön</a>
+    </div>
+</div>

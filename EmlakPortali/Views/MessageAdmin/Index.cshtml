@@ -1,0 +1,67 @@
+@model List<ContactMessageModel>
+@{
+    ViewData["Title"] = "Mesajlar";
+    string? filter = ViewBag.Filter;
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">İletişim Mesajları</h1>
+    <span class="small text-muted">Mesajlar iletişim formundan gelir; e-posta gönderilmez.</span>
+</div>
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link @(filter == null ? "active bg-primary" : "")" asp-action="Index">Tümü</a></li>
+    <li class="nav-item"><a class="nav-link @(filter == "okunmamis" ? "active bg-primary" : "")" asp-action="Index" asp-route-filter="okunmamis">Okunmamış</a></li>
+    <li class="nav-item"><a class="nav-link @(filter == "okunmus" ? "active bg-primary" : "")" asp-action="Index" asp-route-filter="okunmus">Okunmuş</a></li>
+</ul>
+<div class="alert alert-info py-2 small d-none" id="newMsgInfo"><i class="fas fa-envelope mr-1"></i>Yeni mesaj geldi, liste güncellendi.</div>
+<div class="card shadow mb-4">
+    <div class="card-body p-0">
+        <div class="table-responsive" id="msgTable">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Gönderen</th><th>Konu</th><th>Tarih</th><th>Durum</th><th class="text-right">İşlemler</th></tr></thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr data-id="@m.Id" class="@(m.IsRead ? "" : "font-weight-bold")">
+                            <td>@m.FullName<div class="small text-muted font-weight-normal">@m.Email</div></td>
+                            <td><a asp-action="Detail" asp-route-id="@m.Id">@m.Subject</a>
+                                <div class="small text-muted font-weight-normal">@(m.Message.Length > 90 ? m.Message[..90] + "…" : m.Message)</div></td>
+                            <td class="small text-nowrap font-weight-normal">@m.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td><span class="status-pill @(m.IsRead ? "status-2" : "status-1") js-mstatus">@(m.IsRead ? "Okundu" : "Okunmadı")</span></td>
+                            <td class="text-right text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Detail" asp-route-id="@m.Id" title="Görüntüle"><i class="fas fa-eye"></i></a>
+                                <button class="btn btn-sm btn-outline-secondary js-read" data-read="@(m.IsRead ? "false" : "true")" title="@(m.IsRead ? "Okunmadı yap" : "Okundu yap")"><i class="fas @(m.IsRead ? "fa-envelope" : "fa-envelope-open")"></i></button>
+                                <button class="btn btn-sm btn-outline-danger js-del" title="Sil"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any()) { <tr><td colspan="5" class="text-center text-muted py-4">Mesaj bulunmuyor.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Okundu / okunmadı ve silme (jQuery AJAX). Olaylar tabloya bağlanır; tablo yenilense de çalışır.
+        $("#msgTable").on("click", ".js-read", function () {
+            var $tr = $(this).closest("tr"), read = $(this).data("read");
+            $.ajax({
+                url: "/MessageAdmin/SetRead", method: "POST", data: { id: $tr.data("id"), isRead: read },
+                success: function (r) { epToast(r.status ? "success" : "error", r.message); if (r.status) reloadTable(); }
+            });
+        });
+        $("#msgTable").on("click", ".js-del", function () {
+            if (!confirm("Mesaj kalıcı olarak silinsin mi?")) return;
+            var $tr = $(this).closest("tr");
+            $.ajax({
+                url: "/MessageAdmin/Delete", method: "POST", data: { id: $tr.data("id") },
+                success: function (r) { epToast(r.status ? "success" : "error", r.message); if (r.status) $tr.fadeOut(200, function () { $tr.remove(); }); }
+            });
+        });
+        function reloadTable() { $("#msgTable").load(location.pathname + location.search + " #msgTable > *"); }
+        // SignalR: yeni iletişim mesajı bildirimi gelince liste sayfa yenilenmeden güncellenir.
+        $(document).on("ep:notification", function (e, n) {
+            if (n.url && n.url.indexOf("/MessageAdmin/") === 0) { reloadTable(); $("#newMsgInfo").removeClass("d-none"); }
+        });
+    </script>
+}

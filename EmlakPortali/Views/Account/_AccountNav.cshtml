@@ -1,0 +1,11 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    string A(string c, string a) => ctrl == c && act == a ? "active" : "";
+}
+<div class="list-group ep-account-nav mb-4">
+    <a class="list-group-item list-group-item-action @A("Account","Profile")" asp-controller="Account" asp-action="Profile"><i class="fas fa-user"></i>Hesabım</a>
+    <a class="list-group-item list-group-item-action @A("Favorite","Index")" asp-controller="Favorite" asp-action="Index"><i class="fas fa-heart"></i>Favorilerim</a>
+    <a class="list-group-item list-group-item-action @A("Request","Index")" asp-controller="Request" asp-action="Index"><i class="fas fa-file-signature"></i>Taleplerim</a>
+    <a class="list-group-item list-group-item-action @A("Account","ChangePassword")" asp-controller="Account" asp-action="ChangePassword"><i class="fas fa-key"></i>Parola Değiştir</a>
+</div>

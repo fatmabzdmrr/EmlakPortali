@@ -1,0 +1,77 @@
+@model RequestModel
+@{
+    ViewData["Title"] = "Talep #" + Model.Id;
+    var tr = new System.Globalization.CultureInfo("tr-TR");
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Talep #@Model.Id <span class="status-pill status-@((int)Model.Status) ml-2 align-middle">@Model.Status.GetDisplayName()</span></h1>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Listeye dön</a>
+</div>
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold">Talep bilgileri</h6></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Talep türü</dt><dd class="col-sm-8">@Model.RequestType.GetDisplayName()</dd>
+                    <dt class="col-sm-4">Üye</dt><dd class="col-sm-8">@Model.UserFullName (@Model.UserEmail)</dd>
+                    <dt class="col-sm-4">Telefon</dt><dd class="col-sm-8">@(string.IsNullOrEmpty(Model.Phone) ? "-" : Model.Phone)</dd>
+                    <dt class="col-sm-4">Görüşme tarihi</dt><dd class="col-sm-8">@(Model.PreferredDate?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</dd>
+                    <dt class="col-sm-4">Oluşturulma</dt><dd class="col-sm-8">@Model.Created.ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt class="col-sm-4">Yanıtlanma</dt><dd class="col-sm-8">@(Model.RespondedAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+                    <dt class="col-sm-4">Mesaj</dt><dd class="col-sm-8" style="white-space:pre-line">@Model.Message</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card shadow mb-4">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold">İlan</h6></div>
+            <div class="card-body">
+                <p class="mb-1 font-weight-bold">@Model.ListingNo — @Model.ListingTitle</p>
+                <p class="mb-1">Fiyat: @Model.ListingPrice.ToString("N0", tr) TL · İlan durumu: <strong>@Model.ListingStatus.GetDisplayName()</strong></p>
+                <a href="/ilan/@Model.ListingId" target="_blank" class="btn btn-sm btn-light border mr-1">Sitede görüntüle</a>
+                <a asp-controller="Property" asp-action="Update" asp-route-id="@Model.ListingId" class="btn btn-sm btn-outline-primary">İlanı düzenle</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow mb-4 border-left-gold">
+            <div class="card-header py-3"><h6 class="m-0 font-weight-bold">Talebi değerlendir</h6></div>
+            <div class="card-body">
+                @if (Model.Status == RequestStatus.IptalEdildi)
+                {
+                    <div class="alert alert-secondary mb-0">Bu talep üye tarafından iptal edildi.</div>
+                }
+                else
+                {
+                    <form asp-action="UpdateStatus" method="post">
+                        <input type="hidden" name="Id" value="@Model.Id" />
+                        <div class="form-group">
+                            <label for="Status">Talep durumu</label>
+                            <select class="form-control" id="Status" name="Status">
+                                <option value="@((int)RequestStatus.Beklemede)" selected="@(Model.Status == RequestStatus.Beklemede)">Beklemede</option>
+                                <option value="@((int)RequestStatus.Onaylandi)" selected="@(Model.Status == RequestStatus.Onaylandi)">Onaylandı</option>
+                                <option value="@((int)RequestStatus.Reddedildi)" selected="@(Model.Status == RequestStatus.Reddedildi)">Reddedildi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="AdminNote">Üyeye not (isteğe bağlı)</label>
+                            <textarea class="form-control" id="AdminNote" name="AdminNote" rows="3" maxlength="500">@Model.AdminNote</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="NewListingStatus">İlan durumunu da güncelle (isteğe bağlı)</label>
+                            <select class="form-control" id="NewListingStatus" name="NewListingStatus">
+                                <option value="">Değiştirme (@Model.ListingStatus.GetDisplayName())</option>
+                                @foreach (ListingStatus s in Enum.GetValues(typeof(ListingStatus)))
+                                {
+                                    <option value="@((int)s)">@s.GetDisplayName()</option>
+                                }
+                            </select>
+                            <small class="form-text text-muted">Talebin onaylanması ilanı otomatik olarak satıldı / kiralandı yapmaz; gerekiyorsa buradan ayrıca seçiniz.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-check mr-1"></i>Kaydet ve üyeye bildir</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

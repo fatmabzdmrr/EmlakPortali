@@ -1,0 +1,100 @@
+@model ListingModel
+@{ ViewData["Title"] = "İlan Düzenle"; }
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">İlan Düzenle <small class="text-muted">@Model.ListingNo</small></h1>
+    <a href="/ilan/@Model.Id" target="_blank" class="btn btn-sm btn-light border"><i class="fas fa-eye mr-1"></i>Sitede görüntüle</a>
+</div>
+
+<!-- Çoklu fotoğraf yönetimi -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex justify-content-between"><h6 class="m-0 font-weight-bold">Fotoğraflar (<span id="photoCount">@Model.Photos.Count</span>)</h6><span class="small text-muted">Kapak seçimi, açıklama/sıra güncelleme ve silme sayfa yenilenmeden yapılır.</span></div>
+    <div class="card-body">
+        <div class="row" id="photoGrid">
+            @foreach (var p in Model.Photos)
+            {
+                <div class="col-6 col-md-4 col-xl-2 mb-3 js-photo" data-id="@p.Id">
+                    <div class="ep-photo-card @(p.IsCover ? "cover" : "")">
+                        @if (p.IsCover) { <span class="cover-badge">KAPAK</span> }
+                        <img src="/@p.FilePath" alt="@p.Caption" loading="lazy" />
+                        <div class="p-2">
+                            <input class="form-control form-control-sm mb-1 js-caption" value="@p.Caption" placeholder="Açıklama (ör. Salon)" maxlength="100" aria-label="Fotoğraf açıklaması" />
+                            <div class="d-flex align-items-center mb-1">
+                                <label class="small mb-0 mr-1">Sıra</label>
+                                <input class="form-control form-control-sm js-order" type="number" min="0" max="999" value="@p.DisplayOrder" aria-label="Sıra" />
+                            </div>
+                            <div class="btn-group btn-group-sm d-flex">
+                                <button type="button" class="btn btn-outline-primary js-save-photo" title="Açıklama ve sırayı kaydet"><i class="fas fa-save"></i></button>
+                                <button type="button" class="btn btn-outline-secondary js-cover" title="Kapak yap" @(p.IsCover ? "disabled" : "")><i class="fas fa-star"></i></button>
+                                <button type="button" class="btn btn-outline-danger js-del-photo" title="Sil"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        @if (!Model.Photos.Any())
+        {
+            <p class="text-muted mb-0" id="noPhoto">Bu ilanın fotoğrafı yok. Aşağıdaki formdan fotoğraf yükleyebilirsiniz.</p>
+        }
+    </div>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold">İlan bilgileri</h6></div>
+    <div class="card-body">
+        <form asp-action="Update" method="post" enctype="multipart/form-data" novalidate>
+            <partial name="_Form" model="Model" />
+            <hr />
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save mr-1"></i>Değişiklikleri Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_FormScripts" />
+    <script>
+        // Fotoğraf işlemleri (jQuery AJAX)
+        $("#photoGrid").on("click", ".js-cover", function () {
+            var $col = $(this).closest(".js-photo");
+            $.ajax({
+                url: "/Property/SetCover", method: "POST", data: { id: $col.data("id") },
+                success: function (r) {
+                    epToast(r.status ? "success" : "error", r.message);
+                    if (!r.status) return;
+                    $(".ep-photo-card").removeClass("cover").find(".cover-badge").remove();
+                    $(".js-cover").prop("disabled", false);
+                    $col.find(".ep-photo-card").addClass("cover").prepend('<span class="cover-badge">KAPAK</span>');
+                    $col.find(".js-cover").prop("disabled", true);
+                }
+            });
+        });
+        $("#photoGrid").on("click", ".js-del-photo", function () {
+            if (!confirm("Bu fotoğraf silinecek. Emin misiniz?")) return;
+            var $col = $(this).closest(".js-photo");
+            $.ajax({
+                url: "/Property/DeletePhoto", method: "POST", data: { id: $col.data("id") },
+                success: function (r) {
+                    epToast(r.status ? "success" : "error", r.message);
+                    if (!r.status) return;
+                    $col.remove();
+                    $("#photoCount").text($(".js-photo").length);
+                    if (r.data && r.data.newCoverId) {
+                        var $n = $('.js-photo[data-id="' + r.data.newCoverId + '"]');
+                        $n.find(".ep-photo-card").addClass("cover").prepend('<span class="cover-badge">KAPAK</span>');
+                        $n.find(".js-cover").prop("disabled", true);
+                    }
+                }
+            });
+        });
+        $("#photoGrid").on("click", ".js-save-photo", function () {
+            var $col = $(this).closest(".js-photo");
+            $.ajax({
+                url: "/Property/UpdatePhoto", method: "POST",
+                data: { id: $col.data("id"), caption: $col.find(".js-caption").val(), displayOrder: $col.find(".js-order").val() || 0 },
+                success: function (r) { epToast(r.status ? "success" : "error", r.message); }
+            });
+        });
+    </script>
+}

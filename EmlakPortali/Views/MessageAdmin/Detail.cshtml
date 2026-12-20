@@ -1,0 +1,21 @@
+@model ContactMessageModel
+@{
+    ViewData["Title"] = "Mesaj: " + Model.Subject;
+}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Mesaj Detayı</h1>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i>Mesajlara dön</a>
+</div>
+<div class="card shadow mb-4">
+    <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">@Model.Subject</h6></div>
+    <div class="card-body">
+        <dl class="row mb-3">
+            <dt class="col-sm-3">Gönderen</dt><dd class="col-sm-9">@Model.FullName</dd>
+            <dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3">Gönderim tarihi</dt><dd class="col-sm-9">@Model.Created.ToString("dd.MM.yyyy HH:mm")</dd>
+            <dt class="col-sm-3">Okunma</dt><dd class="col-sm-9">@(Model.ReadAt?.ToString("dd.MM.yyyy HH:mm") ?? "-")</dd>
+        </dl>
+        <div class="border rounded p-3 bg-light" style="white-space: pre-line">@Model.Message</div>
+        <p class="small text-muted mt-3 mb-0"><i class="fas fa-info-circle mr-1"></i>Demo projedir: siteden e-posta gönderilmez. Yanıt vermek gerekirse kendi e-posta programınızı kullanınız.</p>
+    </div>
+</div>
